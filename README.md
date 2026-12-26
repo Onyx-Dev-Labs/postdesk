@@ -14,9 +14,18 @@ Postdesk is a self-hosted workspace for publishing to multiple X accounts, Linke
 
 ## Deploy to Cloudflare
 
+> [!IMPORTANT]
+> **Select Create private Git repository.** Cloudflare left this unchecked in our test. Choose an unused project name so you can tell the new Worker apart from any existing deployment. A private repository still needs [Cloudflare Access](docs/cloudflare.md#secrets-and-access) to protect the running app.
+
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/seaninman/postdesk)
 
-The button sets up a **new text-only workspace** with Workers, static assets and a SQLite-backed Durable Object. Your agents can draft while your computer is off. Review is the default for posts and schedules. Start with the [Cloudflare setup guide](docs/cloudflare.md) for the two required secrets and private access. For [small media uploads on Workers Free](docs/free-media.md), enable private SQLite attachments. Automatic profile picture processing and larger videos use the [optional paid deployment](docs/cloudflare.md#enable-media).
+The button creates a **text-only workspace** with its own database. Your agents can draft while your computer is off.
+
+1. [Connect GitHub](docs/cloudflare.md#connect-github). If Cloudflare sends you to a repository picker, return here and click the button again.
+2. [Review the build token](docs/cloudflare.md#limit-the-build-token) under **Advanced settings**. Use a dedicated token restricted to the intended Cloudflare account.
+3. [Set both secrets and protect the workspace](docs/cloudflare.md#secrets-and-access) before connecting social accounts.
+
+For [small media uploads on Workers Free](docs/free-media.md), enable private SQLite attachments. Automatic profile picture processing and larger videos use the [optional paid deployment](docs/cloudflare.md#enable-media).
 
 To verify a fresh build without cloud credentials, run the [local Cloudflare installation check](docs/install-test.md).
 
