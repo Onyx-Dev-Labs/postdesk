@@ -14,15 +14,19 @@ Postdesk is a self-hosted workspace for publishing to multiple X accounts, Linke
 
 ## Deploy to Cloudflare
 
+Choose one method for a new text-only workspace. Both keep drafts available while your computer is offline. For an existing Worker, follow the [upgrade guide](docs/upgrade.md#cloudflare-worker).
+
+**Recommended for tighter permissions.** [Deploy directly with Wrangler](docs/cloudflare.md#deploy-with-wrangler). We verified a first deploy and an update on Workers Free using only **Workers Scripts → Edit** in one Cloudflare account. That permission can change every Worker in the account. You can revoke the token after deployment. No GitHub integration is required.
+
+**Prefer automatic deployments from GitHub?** Use the button below. Cloudflare may offer only a generated build token with broader permissions. Review the grant before deploying.
+
 > [!IMPORTANT]
-> **Select Create private Git repository.** Cloudflare left this unchecked in our test. Choose an unused project name so you can tell the new Worker apart from any existing deployment. A private repository still needs [Cloudflare Access](docs/cloudflare.md#secrets-and-access) to protect the running app.
+> **For the button below, select Create private Git repository.** Cloudflare left this unchecked in our test. Choose an unused project name so you can tell the new Worker apart from any existing deployment. A private repository still needs [Cloudflare Access](docs/cloudflare.md#secrets-and-access) to protect the running app.
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/seaninman/postdesk)
 
-The button creates a **text-only workspace** with its own database. Your agents can draft while your computer is off.
-
 1. [Connect GitHub](docs/cloudflare.md#connect-github). If Cloudflare sends you to a repository picker, return here and click the button again.
-2. [Review the build token](docs/cloudflare.md#limit-the-build-token) under **Advanced settings**. Use a dedicated token restricted to the intended Cloudflare account.
+2. [Review the build token](docs/cloudflare.md#limit-the-build-token) under **Advanced settings**. If the requested access is too broad, stop and use Wrangler instead.
 3. [Set both secrets and protect the workspace](docs/cloudflare.md#secrets-and-access) before connecting social accounts.
 
 For [small media uploads on Workers Free](docs/free-media.md), enable private SQLite attachments. Automatic profile picture processing and larger videos use the [optional paid deployment](docs/cloudflare.md#enable-media).

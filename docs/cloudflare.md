@@ -4,9 +4,91 @@ Postdesk runs one private workspace per Worker. A single SQLite-backed Durable O
 
 ## Choose the installation
 
-- **New text workspace.** Start with the [Deploy to Cloudflare button](https://deploy.workers.cloudflare.com/?url=https://github.com/seaninman/postdesk). It uses the root `wrangler.jsonc` and requires no Docker, R2 or media processor. It supports OAuth, text, threads, approvals and scheduling within your plan's limits. Uploads and automatic profile pictures are disabled.
+- **New text workspace.** [Deploy with Wrangler](#deploy-with-wrangler) to control the deployment token, or [connect GitHub](#connect-github) for automatic deployments. Both start with the root `wrangler.jsonc`. They support text, threads, approvals and scheduling without Docker or R2. Uploads and automatic profile pictures start off.
+- **Existing Worker.** Follow the [upgrade guide](upgrade.md#cloudflare-worker). The deploy button creates a new installation.
 - **Small media on Workers Free.** Follow [SQLite media setup](free-media.md) to enable images up to 5 MB and H.264 MP4 files up to 32 MB. The shared attachment quota is 512 MB.
 - **Automatic profile photos, larger videos or a local migration.** Use the [media configuration](#enable-media). For a migration, prepare the [offline backup](migration.md) first. Use the original encryption key on the first request. Creating a blank workspace with a different key will prevent import.
+
+## Deploy with Wrangler
+
+Use this path for a **new text-only workspace** in a Workers Free account with a `workers.dev` subdomain already set up. We verified the first deployment and an update with just **Account → Workers Scripts → Edit** on one account. A test draft survived the update and delivery stayed paused. This test covered the Worker, static assets and SQLite Durable Object. Git builds, custom domains, Access configuration and media were outside its scope.
+
+### Build and choose a new Worker name
+
+On a trusted machine with Node.js 22.19 or newer, open Bash in the root of a clean [Postdesk checkout](https://github.com/seaninman/postdesk). Build before entering any credentials.
+
+```bash
+npm ci && npm run build
+```
+
+Check the target account for an unused Worker name. Replace `your-unused-worker-name` below. **An existing name can update a live Worker.** This creates a Git-ignored config, preserves the shipped bindings and migrations, and refuses to overwrite a previous local file.
+
+```bash
+node --input-type=module <<'NODE'
+import { readFileSync, writeFileSync } from 'node:fs'
+const config = JSON.parse(readFileSync('wrangler.jsonc', 'utf8'))
+config.name = 'your-unused-worker-name'
+if (config.name.startsWith('your-unused-')) throw Error('Choose an unused Worker name')
+config.workers_dev = true
+config.vars = { ...config.vars, POSTDESK_PAUSED: 'true' }
+writeFileSync('wrangler.local.text.jsonc', JSON.stringify(config, null, 2), { flag: 'wx' })
+NODE
+```
+
+### Prepare the workspace secrets
+
+For a fresh installation, this command generates the two [Worker secrets](#secrets-and-access) outside the checkout without printing them. It stops if the file already exists. Skip it for a migration or update. **Keep a separate protected backup** in a password manager. You need the owner password to sign in and the original encryption key to recover data.
+
+```bash
+node --input-type=module <<'NODE'
+import { randomBytes } from 'node:crypto'
+import { mkdirSync, writeFileSync } from 'node:fs'
+import { homedir } from 'node:os'
+const dir = homedir() + '/.config/postdesk'
+mkdirSync(dir, { recursive: true, mode: 0o700 })
+writeFileSync(dir + '/worker-secrets.json', JSON.stringify({
+  OWNER_PASSWORD: randomBytes(24).toString('hex'),
+  WORKSPACE_KEY: randomBytes(32).toString('base64')
+}), { flag: 'wx', mode: 0o600 })
+NODE
+```
+
+### Deploy to the selected account
+
+1. Copy the intended account ID from Cloudflare. In **My Profile → API Tokens**, [create a custom user token](https://developers.cloudflare.com/fundamentals/api/get-started/create-token/). Choose only **Account → Workers Scripts → Edit**. Under **Account Resources**, include only that account. Set a short expiration and check the summary.
+2. **This token can edit every Worker in that account.** Use a separate account if you need isolation. Keep the token out of Git, shell history, Worker secrets and agent settings.
+3. Define this function in Bash. It prompts for the account ID and hides the token as you type. The exported values stay in the deployment subshell and its child processes. Review the Worker name in `wrangler.local.text.jsonc` before calling it.
+
+```bash
+deploy_postdesk_text() (
+  set +x
+  set -e
+  read -r -p 'Cloudflare account ID: ' CLOUDFLARE_ACCOUNT_ID
+  read -r -s -p 'Cloudflare user API token: ' CLOUDFLARE_API_TOKEN
+  printf '\n'
+  : "${CLOUDFLARE_ACCOUNT_ID:?Missing account ID}" "${CLOUDFLARE_API_TOKEN:?Missing token}"
+  export CLOUDFLARE_ACCOUNT_ID CLOUDFLARE_API_TOKEN
+  ./node_modules/.bin/wrangler deploy --config wrangler.local.text.jsonc "$@"
+)
+```
+
+For the **first deployment only**, run the following command. It uploads both secrets with the Worker. Avoid `npm run deploy` for this path because it targets the original `wrangler.jsonc`.
+
+```bash
+deploy_postdesk_text --secrets-file "$HOME/.config/postdesk/worker-secrets.json"
+```
+
+Verify the intended Worker and hostname, then revoke the deployment token. Follow steps 5 and 6 of [Secrets and access](#secrets-and-access) before adding real data. Sign in, verify delivery is locked and save a fictional draft. Once you have verified your protected backup, remove the local plaintext secrets file.
+
+### Update the same Worker
+
+Follow the [upgrade checks](upgrade.md#cloudflare-worker), rebuild and merge any upstream configuration changes into your saved local config. Keep the same account, Worker name, bindings and migration history. Preserve any later changes to origins, variables and routes. Use a fresh short-lived token and define the Bash function again if needed. Omit the secrets file to keep existing secrets.
+
+```bash
+deploy_postdesk_text
+```
+
+Revoke the token and check owner sign-in, anonymous denial and the saved draft. The local config forces API delivery off on each deploy. To resume, review the queue and remove `POSTDESK_PAUSED` from the local config in a subsequent deployment. This restores the saved workspace setting.
 
 ## Connect GitHub
 
@@ -20,20 +102,18 @@ Cloudflare's [guided deployment](https://developers.cloudflare.com/workers/platf
 
 ## Limit the build token
 
-The [Workers Builds API token](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/#api-token) lets Cloudflare deploy code from the repository. It can affect other Workers in the same account. In our install, **Create new token** generated 27 permission entries, including services the text workspace does not use.
+Review **Advanced settings → API token** before submitting the guided form. The [Workers Builds token](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/#api-token) deploys code from the connected repository. Check the account, permissions, billing and build settings.
 
-1. Before deploying, [create a dedicated user API token](https://developers.cloudflare.com/fundamentals/api/get-started/create-token/) in **My Profile → API Tokens**. Choose a custom token, give it a recognizable project name and restrict the account resources to the intended account.
-2. Review **Workers Scripts → Edit** carefully. The default text configuration uses static assets and a SQLite Durable Object. It has no KV or R2 bindings and defines no custom routes. Leave unrelated permissions out. If deployment is denied, check the failed operation before adding a permission. We tested the generated token and have not verified a minimum custom permission set.
-3. In **Advanced settings → API token**, select the dedicated token by name. Keep its value out of Git, build variables and the two Postdesk secret fields. Review the account, billing and build settings before selecting **Deploy**.
+In our GitHub import test the only option was **Create new token**. The generated permissions included storage and route edits beyond this text workspace. We could not select our restricted user token in that form. If the proposed grant is too broad, stop before submitting and [deploy with Wrangler](#deploy-with-wrangler). The direct deployment test does not establish the permissions needed for Git builds.
 
-If you already deployed with a generated token, inspect its permissions in **My Profile → API Tokens**. Switch to the replacement under the Worker's **Settings → Build**, verify a successful deployment and check that no other build uses the old token before revoking it.
+For an existing installation, inspect **My Profile → API Tokens** and the Worker's **Settings → Build**. Before revoking a build token, verify a replacement deployment and check whether other builds depend on it.
 
 ## Secrets and access
 
 1. Generate a unique random owner password of at least 20 characters in a password manager. Store it as the Worker secret `OWNER_PASSWORD`.
 2. For a **fresh workspace only**, generate 32 random bytes encoded as standard base64 (44 characters including the final padding character). Store the value as the Worker secret `WORKSPACE_KEY` and keep a separate protected backup. For example, on macOS, `openssl rand -base64 32 | tr -d '\n' | pbcopy` places a new key on the clipboard. Save it immediately and clear the clipboard. Changing or losing this key prevents the workspace from opening.
-3. Cloudflare should prompt for both secrets from `.dev.vars.example`. If omitted, set them through the Worker dashboard under **Settings → Variables and Secrets** before signing in. Missing or invalid settings fail closed. Keep secret values out of Wrangler config, frontend build variables and Git. Never use a shared example key.
-4. Confirm the build command is `npm run build` and the deploy command is `npm run deploy`. Select **Deploy** once. When the build finishes, verify that GitHub marks the copy **Private** and that the name in its `wrangler.jsonc` matches the new Worker. If you want GitHub Actions, check for `.github/workflows/ci.yml`. Our generated copy omitted it even though Cloudflare built and deployed the app.
+3. **Guided setup only.** Cloudflare should prompt for both secrets from `.dev.vars.example`. If omitted, set them through the Worker dashboard under **Settings → Variables and Secrets** before signing in. Missing or invalid settings fail closed. Keep secret values out of Wrangler config, frontend build variables and Git. Never use a shared example key.
+4. **Guided setup only.** Confirm the build command is `npm run build` and the deploy command is `npm run deploy`. Select **Deploy** once. When the build finishes, verify that GitHub marks the copy **Private** and that the name in its `wrangler.jsonc` matches the new Worker. If you want GitHub Actions, check for `.github/workflows/ci.yml`. Our generated copy omitted it even though Cloudflare built and deployed the app.
 5. **A private GitHub repository does not restrict visits to the Worker.** The first HTTPS workers.dev hostname is pinned on first use. Without a custom domain, protect that hostname using Cloudflare Access. On a custom domain, bind the hostname to the Worker, set `PUBLIC_ORIGIN` to its exact HTTPS origin without a trailing slash, and turn off workers.dev and preview URLs. Keep custom bindings and variables consistent on subsequent deploys. The Worker rejects other origins once configured.
 6. Before adding real data, [configure Cloudflare Access](https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/self-hosted-public-app/) for the entire hostname, limited to the owner with MFA at the identity provider. Protect `/v2/*` separately with a Service Auth policy for authorized writers. Require both the Access service token and the Postdesk bearer token. Verify an unauthenticated request is denied and a writer cannot reach owner routes. Keep OAuth callbacks on the owner's protected hostname. Never bypass Access for the agent API.
 
