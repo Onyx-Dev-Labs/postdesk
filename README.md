@@ -1,6 +1,6 @@
 # Postdesk
 
-[Website](https://postdesk.fyi/) · [Watch the one-minute tour](https://postdesk.fyi/#tour) · [Run locally](#run-locally) · [Deploy to Cloudflare](#deploy-to-cloudflare) · [Connect an agent](#give-an-agent-a-writing-assignment) · [Contribute](CONTRIBUTING.md)
+[Website](https://postdesk.fyi/) · [Watch the one-minute tour](https://postdesk.fyi/#tour) · [Run locally](#run-locally) · [Deploy to Cloudflare](#deploy-to-cloudflare) · [Connect an agent](#give-an-agent-a-writing-assignment) · [Roadmap](docs/roadmap.md) · [Contribute](CONTRIBUTING.md)
 
 Postdesk is a self-hosted workspace for publishing to multiple X accounts, LinkedIn profiles and company Pages. Write a thread, adapt it for LinkedIn and schedule both versions on one calendar. Give each AI agent access to just the accounts it writes for.
 
@@ -102,7 +102,7 @@ Open **Trash** beside workspace settings in the sidebar. Select a draft and choo
 
 ![Agents and integrations with setup guides for Grokbot, Claude Code, Cursor, MCP, REST and webhooks](docs/agents.png)
 
-Open **Agents**, create a writer, and grant only the accounts it needs. Local installs save a private key file. Cloudflare shows the key once. Give each agent only its own key. The [integration guide](docs/agents.md) includes MCP configuration, REST requests and retry behavior.
+Open **Agents**, create a writer, and grant only the accounts it needs. Local installs save a private key file. Cloudflare shows the key once. Give each agent only its own key. Start with the [client examples for Grokbot, Claude Code, Cursor and other MCP clients](docs/agent-examples.md). The [integration guide](docs/agents.md) covers REST requests and retry behavior.
 
 Open **Agents** to [choose a connection](docs/agents.md#pick-a-connection). Copy the endpoint from **Hosted MCP**. For the optional instructions, choose **Agent skills → Download agent skill**. The [skill](skills/postdesk/SKILL.md) contains instructions only. Provide credentials separately through your client's secret settings.
 
@@ -133,6 +133,13 @@ Postdesk serves one trusted owner and scoped writers. It supports text, X thread
 **[Analyze](docs/analytics.md)** opens by default in a configured workspace. Compare engagement, rank posts and review suggested times. X reports support a daily budget and CSV export. [LinkedIn member analytics](docs/analytics.md#linkedin-member-analytics) requires a separate approved Community Management app. Both refresh schedules start off. Opening a report uses saved data.
 
 Multi-tenant hosting is outside the current scope. The project is independent of X, LinkedIn and Typefully.
+
+## Updates and community
+
+- [Read the changelog](CHANGELOG.md) and [upgrade an existing workspace](docs/upgrade.md).
+- [Ask a setup question](https://github.com/seaninman/postdesk/discussions) or [report a bug](https://github.com/seaninman/postdesk/issues/new?template=bug.yml). Use fictional examples in public.
+- [Vote on the roadmap](docs/roadmap.md) or [suggest a feature](https://github.com/seaninman/postdesk/issues/new?template=feature.yml).
+- [Report a vulnerability privately](https://github.com/seaninman/postdesk/security/advisories/new).
 
 ## Contribute
 

@@ -67,3 +67,15 @@ To roll back a code change, force delivery off and restore a compatible Worker v
 Analyze shows a Website tab only when the Worker has a private Cloudflare service binding named `WEBSITE_REPORTS`. Supply a Worker you control with a named reporting entrypoint. Leave the binding absent to disable this feature. The default deployment makes no requests to a marketing site.
 
 The owner-only endpoint `GET /api/website-analytics?days=30` calls the binding at `GET https://reports.internal/report?days=30` without forwarding credentials. Implement 7, 30 and 90 day ranges. Return only aggregate JSON with `totals`, `converted` (distinct visitors with a current vote cast in the period) and a nonempty chronological `series` of UTC daily rows. Each row has `day` (YYYY-MM-DD), `active` (running vote count), `upvotes` (new votes still active), `visitors` (unique browsers) and `conversionRate` (percentage or null when there are no measured visitors). Totals use the same metrics across the whole period, deduplicating visitors and using today's active count. Keep visitor identifiers and individual votes out of the response.
+
+To show link and video activity, include all five optional integer counters in `totals` and each daily row. Use `null` in daily rows before measurement began. Older reports without these fields still show visits and votes.
+
+| Counter        | Meaning                                                                 |
+| -------------- | ----------------------------------------------------------------------- |
+| `githubClicks` | Click on a link to the project on GitHub                                |
+| `deployClicks` | Click on Deploy to Cloudflare. Installation success is unknown.         |
+| `tourStarts`   | Walkthrough playback started                                            |
+| `tourHalf`     | At least half the video played, excluding skipped and repeated segments |
+| `tourEnds`     | Playback reached the end after at least 95% played                      |
+
+The Postdesk site attempts each counter once per tab using session storage. It skips these events when Do Not Track or Global Privacy Control is on, cookies are disabled or tab storage is unavailable. Each request carries one event name without cookies, referrers or identifiers. Only daily totals are retained for 90 days. Multiple tabs can contribute multiple events, so these counts cannot establish unique conversions or attribute actions to individual visitors.

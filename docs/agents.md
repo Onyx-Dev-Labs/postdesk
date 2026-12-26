@@ -31,6 +31,8 @@ Use **Agents → Publishing → Turn off** to stop the writer on that account. P
 
 ## Pick a connection
 
+Use the [draft-only setup examples](agent-examples.md) for Grokbot, Claude Code, Cursor and other HTTP or stdio clients. Start with a read-only account check.
+
 Open **Agents** in the sidebar or **Workspace settings → Agents & integrations**. A guide helps configure a client. Opening a guide never authorizes an agent. A listed key means the owner issued credentials, without proving a client is connected.
 
 - **Grokbot** offers a copyable prompt for a read-only check of profiles and open revision requests. Use the agent’s private secret fields if it needs credentials. If it cannot send custom headers, keep the REST integration or use the local bridge with a compatible client.

@@ -100,8 +100,16 @@ const { server } = createApp({
   env: {
     X_REPLY_CHECKS: 'true',
     WEBSITE_REPORTS: {
-      fetch() {
+      fetch(url) {
         const totals = { active: 5, visitors: 4, upvotes: 1, conversionRate: 25 }
+        if (new URL(url).searchParams.get('days') !== '7')
+          Object.assign(totals, {
+            githubClicks: 12,
+            deployClicks: 6,
+            tourStarts: 9,
+            tourHalf: 8,
+            tourEnds: 5,
+          })
         return Response.json({ totals, converted: 1, series: [{ day: '2026-01-10', ...totals }] })
       },
     },
@@ -157,11 +165,22 @@ try {
   await website.getByRole('button', { name: /Visitor conversion/ }).click()
   await website.getByRole('slider', { name: 'Visitor conversion by day' }).waitFor()
   assert.match(await website.innerText(), /25%/)
+  await website.getByRole('button', { name: /Deploy clicks/ }).click()
+  await website.getByRole('slider', { name: 'Deploy clicks by day' }).waitFor()
+  assert.equal(await website.getByRole('slider').getAttribute('aria-valuetext'), '2026-01-10 6')
   await page.setViewportSize({ width: 390, height: 844 })
+  if (await button('Hide sidebar').isVisible()) await click('Hide sidebar')
+  await website.getByRole('button', { name: /Tour completions/ }).click()
+  await website.getByRole('slider', { name: 'Tour completions by day' }).waitFor()
+  assert.ok(await website.evaluate((el) => el.scrollWidth <= el.clientWidth + 1))
   await website.getByLabel('Website date range').selectOption('7')
+  // Older reporting Workers omit all five optional actions.
+  await website.getByText(/Paid hosting interest/).waitFor()
+  assert.equal(await website.getByRole('button', { name: /Deploy clicks/ }).count(), 0)
   await website.getByText('1 of 4').waitFor()
   assert.ok(await website.evaluate((el) => el.scrollWidth <= el.clientWidth + 1))
   await page.setViewportSize({ width: 1320, height: 920 })
+  if (!(await button('Analyze').isVisible())) await click('Show sidebar')
   await click('X performance')
   assert.equal(analyticsCalls, 0)
   await click('Write')

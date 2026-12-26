@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "postdesk": {
+      "type": "http",
+      "url": "https://postdesk.example.com/v2/mcp",
+      "headers": {
+        "Authorization": "Bearer ${POSTDESK_TOKEN}",
+        "CF-Access-Client-Id": "${POSTDESK_ACCESS_CLIENT_ID}",
+        "CF-Access-Client-Secret": "${POSTDESK_ACCESS_CLIENT_SECRET}"
+      }
+    }
+  }
+}

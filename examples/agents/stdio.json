@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "postdesk": {
+      "command": "node",
+      "args": ["/absolute/path/to/postdesk/server/mcp.mjs"],
+      "env": {
+        "POSTDESK_URL": "http://127.0.0.1:4317",
+        "POSTDESK_TOKEN_FILE": "/run/secrets/postdesk-writer"
+      }
+    }
+  }
+}

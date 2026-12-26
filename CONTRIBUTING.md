@@ -1,6 +1,10 @@
 # Contributing to Postdesk
 
-Bug reports, documentation fixes, tests and focused code changes are welcome. For a change that affects account permissions, new external services or storage formats, open a discussion in a GitHub issue before investing in a large implementation. Report security concerns [privately](SECURITY.md).
+Documentation corrections, tests and focused code changes are welcome.
+
+- Ask setup questions in [GitHub Discussions](https://github.com/seaninman/postdesk/discussions). Include the install method and version. Mark the answer that solved the problem.
+- Use the [bug form](https://github.com/seaninman/postdesk/issues/new?template=bug.yml) for a reproducible problem. Report security concerns [privately](SECURITY.md).
+- [Check the roadmap](docs/roadmap.md) before [proposing a feature](https://github.com/seaninman/postdesk/issues/new?template=feature.yml). For changes to permissions, services or stored data, discuss the design and recovery path before implementation.
 
 ## Local development
 
@@ -11,6 +15,7 @@ npm ci
 npm run build
 npm test
 npm run test:cloud
+npm run test:install
 npm run test:ui
 ```
 
@@ -31,6 +36,14 @@ For interactive testing, run `npm run demo`. After building, run `npm run screen
 | OAuth, image uploads and provider requests           | `server/providers.mjs`                 |
 | Cloudflare runtime and deployment                    | `cloud/`, `wrangler*.jsonc`            |
 | Demo fixtures                                        | `server/sample.mjs`                    |
+
+## Review dependency updates
+
+[Dependabot](.github/dependabot.yml) checks npm dependencies, pinned GitHub Actions and the optional media processor base image weekly. It opens pull requests for review. Maintainers merge updates manually.
+
+1. Check the upstream release notes, package identity, lockfile diff and any new install scripts or permissions. Keep GitHub Actions pinned to full commit IDs.
+2. Wait for CI on the exact proposed commit. For changes to the Dockerfile, also build and exercise the optional media processor with fictional media in isolation. The normal CI job does not build that image.
+3. Review migration or rollback implications and update the [changelog](CHANGELOG.md). Security-sensitive details belong in private reporting until disclosure is appropriate.
 
 ## Protect your information
 

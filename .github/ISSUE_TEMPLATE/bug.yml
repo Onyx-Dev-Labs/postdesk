@@ -1,0 +1,61 @@
+name: Bug report
+description: Report a reproducible problem in Postdesk.
+title: '[Bug] '
+labels: ['bug']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This report will be public.** [Report security issues privately](https://github.com/seaninman/postdesk/security/advisories/new).
+        For setup help, ask in [Discussions](https://github.com/seaninman/postdesk/discussions).
+        Use fictional details and avoid live posts or paid API requests when reproducing a problem.
+  - type: dropdown
+    id: deployment
+    attributes:
+      label: Where did this happen?
+      options:
+        - Local demo
+        - Local Node.js workspace
+        - Cloudflare text workspace
+        - Cloudflare with SQLite media
+        - Cloudflare with the R2 media processor
+        - Installation failed or unsure
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Postdesk version
+      description: Give a release tag, a public commit ID or the approximate install date.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Browser or agent and operating system
+      description: Include version numbers if known. Omit device names and private URLs.
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we reproduce this?
+      description: Include the publishing method or integration if relevant. Stop before any real send.
+      placeholder: |
+        1. Open a demo draft.
+        2. Select a second destination.
+        3. Switch the editor back to the first destination.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What did you expect and what happened?
+      description: Paraphrase errors. If a delivery is uncertain, avoid retrying until you check the destination.
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Public report check
+      options:
+        - label: I removed credentials, callback URLs, private drafts, identifying details and sensitive screenshots or logs.
+          required: true

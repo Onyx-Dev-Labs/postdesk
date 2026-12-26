@@ -1,0 +1,14 @@
+{
+  "social_set_id": 42,
+  "idempotency_key": "example-preview-001",
+  "draft_title": "Connection check",
+  "platforms": {
+    "x": {
+      "posts": [
+        {
+          "text": "Test draft for review. Please discard."
+        }
+      ]
+    }
+  }
+}
