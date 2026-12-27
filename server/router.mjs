@@ -486,28 +486,43 @@ export function createRouter({
         store.slots(id, body.slots, body.weeklySlots)
         return send({ ok: true })
       }
-      if (path === '/api/linkedin-photo') {
-        check(live && Number.isSafeInteger(id), 'Choose a connected LinkedIn member.')
+      if (path === '/api/x-photo' || path === '/api/linkedin-photo') {
+        const x = path === '/api/x-photo'
+        const provider = x ? 'X' : 'LinkedIn'
+        check(live && Number.isSafeInteger(id), 'Choose a connected profile.')
+        if (x) check(body.confirmPaid === true, 'Confirm X credit use to refresh this photo.')
         const profile = () =>
           store.get(
-            "SELECT * FROM accounts WHERE id=? AND platform='linkedin' AND method='api' AND remote NOT LIKE 'organization:%'",
+            "SELECT * FROM accounts WHERE id=? AND platform=? AND method='api' AND remote NOT LIKE 'organization:%'",
             id,
+            x ? 'x' : 'linkedin',
           )
         const account = profile()
-        check(account, 'Connect the LinkedIn profile first.')
-        limit('linkedin-photo', 6)
+        check(account, 'Connect the ' + provider + ' profile first.')
+        const key = path + ':' + id
+        check(!checking.has(key), 'Photo refresh already in progress.', 409)
+        limit(x ? 'x-photo' : 'linkedin-photo', 6)
+        checking.add(key)
         try {
           const tokens = await store.tokensFor(account, providers)
           recheck()
-          const photo = await providers.refreshLinkedInPhoto({ remote: account.remote, tokens })
+          const input = { remote: account.remote, tokens }
+          const photo = x
+            ? await providers.refreshXPhoto(input)
+            : await providers.refreshLinkedInPhoto(input)
           recheck()
           check(profile()?.remote === account.remote, 'Account changed. Refresh your settings.', 409)
-          check(photo, 'No supported photo available from LinkedIn. Your existing picture is unchanged.')
+          check(
+            photo,
+            'No supported photo available from ' + provider + '. Your existing picture is unchanged.',
+          )
           store.savePhoto(id, photo)
           return send({ ok: true })
         } catch (err) {
           if (err.uncertain === false) check(false, err.message, 422)
           throw err
+        } finally {
+          checking.delete(key)
         }
       }
       if (path === '/api/linkedin-drafts') return send(store.linkedInDraftAccess(body))

@@ -37,6 +37,7 @@ const titles = {
   accounts: 'Accounts',
   connect: 'Add account',
   xapp: 'X API setup',
+  xPhoto: 'Refresh X photo?',
   linkedinApp: 'LinkedIn setup',
   delivery: 'API delivery',
   agents: 'Agents & integrations',
@@ -326,6 +327,7 @@ export function Dialogs({
       )}
     </button>
   )
+  const xProfile = kind === 'xPhoto' ? acct(state, value) : null
   const removing = kind === 'removeBrowser' ? acct(state, value) : null
   const affected = removing
     ? state.drafts.filter(
@@ -409,6 +411,17 @@ export function Dialogs({
                 () => (kind === 'choose' ? newDraft(value, a.id) : scope(a.id)),
                 accountId === a.id,
               )}
+              {state.live && kind === 'accounts' && a.platform === 'x' && a.method === 'api' && (
+                <button
+                  className="blue"
+                  disabled={busy}
+                  title="Refresh X photo"
+                  aria-label={'Refresh X photo for ' + a.handle}
+                  onClick={() => open('xPhoto', a.id)}
+                >
+                  <RefreshCw size={16} />
+                </button>
+              )}
               {state.live && kind === 'accounts' && a.page && (
                 <button
                   className="blue"
@@ -480,6 +493,27 @@ export function Dialogs({
               settings.
             </small>
           )}
+        </>
+      )}
+      {xProfile && (
+        <>
+          <div className="row">
+            <Avatar a={xProfile} size={40} badge />
+            <strong>{xProfile.handle}</strong>
+          </div>
+          <p>
+            One X profile lookup costs about $0.01 in X credits, outside your analytics budget. Postdesk
+            keeps your current picture if the lookup fails.
+          </p>
+          {action('Refresh photo', async () => {
+            await api('/api/x-photo', { id: xProfile.id, confirmPaid: true })
+            await reload()
+            open('accounts')
+            notify('X photo refreshed for ' + xProfile.handle)
+          })}
+          <button className="btn secondary full" disabled={busy} onClick={() => open('accounts')}>
+            Cancel
+          </button>
         </>
       )}
       {removing && (
