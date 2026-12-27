@@ -1,5 +1,7 @@
 # Postdesk
 
+Built by [Onyx Dev Labs](https://onyxdev.io)
+
 [Website](https://postdesk.fyi/) · [Watch the one-minute tour](https://postdesk.fyi/#tour) · [Run locally](#run-locally) · [Deploy to Cloudflare](#deploy-to-cloudflare) · [Connect an agent](#give-an-agent-a-writing-assignment) · [Roadmap](docs/roadmap.md) · [Contribute](CONTRIBUTING.md)
 
 Postdesk is a self-hosted workspace for publishing to multiple X accounts, LinkedIn profiles and company Pages. Write a thread, adapt it for LinkedIn and schedule both versions on one calendar. Give each AI agent access to just the accounts it writes for.
