@@ -2,14 +2,16 @@
 
 [Releases](https://github.com/Onyx-Dev-Labs/postdesk/releases) · [Upgrade instructions](docs/upgrade.md) · [Roadmap](docs/roadmap.md)
 
-## Unreleased
+## [v0.4.0-beta.2](https://github.com/Onyx-Dev-Labs/postdesk/releases/tag/v0.4.0-beta.2) · 2026-12-27
 
-- Show optional aggregate GitHub clicks, deploy clicks and walkthrough activity in owner-only website reports.
+- Updated project links and the Cloudflare deploy button for the move to Onyx Dev Labs.
+
+- Added optional aggregate GitHub clicks, deploy clicks and walkthrough activity in owner-only website reports.
 - Clarified Cloudflare GitHub setup, private repository selection and build token permissions.
 - Added bug and feature forms, a public roadmap, dependency update proposals and upgrade instructions.
 - Added [writer connection examples](docs/agent-examples.md) for Grokbot, Claude Code, Cursor and other MCP clients.
 
-[Compare main with the first beta](https://github.com/Onyx-Dev-Labs/postdesk/compare/v0.4.0-beta.1...main).
+[Compare beta 1 and beta 2](https://github.com/Onyx-Dev-Labs/postdesk/compare/v0.4.0-beta.1...v0.4.0-beta.2).
 
 ## [v0.4.0-beta.1](https://github.com/Onyx-Dev-Labs/postdesk/releases/tag/v0.4.0-beta.1) · 2026-12-25
 

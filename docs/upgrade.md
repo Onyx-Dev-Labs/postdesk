@@ -16,7 +16,7 @@ Stop the server. Follow the [backup guide](operations.md#backups) for the comple
 For an unmodified checkout of the upstream repository, confirm `git status --short` is empty and `origin` points to the expected project. Preserve any customizations before switching versions. Run these commands in a POSIX shell from the original project directory. Replace the example tag with the chosen release. Stop if a command fails.
 
 ```sh
-release=v0.4.0-beta.1
+release=v0.4.0-beta.2
 git rev-parse HEAD
 git fetch origin tag "$release"
 git switch --detach "refs/tags/$release"
