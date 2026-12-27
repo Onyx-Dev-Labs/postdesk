@@ -38,4 +38,5 @@ jobs:
       - run: npm test
       - run: npm run test:cloud
       - run: npm run test:install
+      - run: npm run test:demo
       - run: npm run test:ui

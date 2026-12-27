@@ -2,13 +2,13 @@
 
 Built by [Onyx Dev Labs](https://onyxdev.io)
 
-[Website](https://postdesk.fyi/) · [Watch the one-minute tour](https://postdesk.fyi/#tour) · [Run locally](#run-locally) · [Deploy to Cloudflare](#deploy-to-cloudflare) · [Connect an agent](#give-an-agent-a-writing-assignment) · [Roadmap](docs/roadmap.md) · [Contribute](CONTRIBUTING.md)
+[Website](https://postdesk.fyi/) · [Try the interactive demo](https://demo.postdesk.fyi/) · [Watch the one-minute tour](https://postdesk.fyi/#tour) · [Run locally](#run-locally) · [Deploy to Cloudflare](#deploy-to-cloudflare) · [Connect an agent](#give-an-agent-a-writing-assignment) · [Roadmap](docs/roadmap.md) · [Contribute](CONTRIBUTING.md)
 
 Postdesk is a self-hosted workspace for publishing to multiple X accounts, LinkedIn profiles and company Pages. Write a thread, adapt it for LinkedIn and schedule both versions on one calendar. Give each AI agent access to just the accounts it writes for.
 
 ![Postdesk editor showing a fictional product launch, two destinations and an X thread preview](docs/workspace.png)
 
-**Try it without social accounts.** Follow the [local setup](#run-locally) and start with `npm run demo`. The screenshots use fictional profiles and drafts. The demo simulates publishing.
+**Try it without social accounts.** [Open the interactive demo](https://demo.postdesk.fyi/) to edit a fictional agent draft, schedule a thread and explore sample analytics. Nothing posts publicly. Refresh to clear your edits. For a local sandbox, follow the [local setup](#run-locally) and start with `npm run demo`.
 
 **Create your first draft.** The [setup wizard](docs/setup.md) walks you through adding an account, choosing whether to invite an agent and starting a private draft. You can skip the wizard and return later.
 

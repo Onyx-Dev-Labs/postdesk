@@ -1,0 +1,157 @@
+#root {
+  --banner: 48px;
+}
+.app {
+  height: calc(100vh - var(--banner));
+  height: calc(100dvh - var(--banner));
+}
+.demoBar {
+  display: flex;
+  align-items: center;
+  height: var(--banner);
+  gap: 12px;
+  padding: 0 18px;
+  background: #15244b;
+  color: white;
+  font-size: 13px;
+  line-height: 1.3;
+}
+.demoBar > span {
+  color: #d1dafa;
+  border-left: 1px solid #ffffff42;
+  padding-left: 15px;
+}
+.demoBar a,
+.demoBar button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+  color: white;
+  font-size: 13px;
+}
+.demoBar a {
+  background: #f3f6ff;
+  color: #153888;
+  font-weight: 600;
+  padding: 7px 12px;
+  border-radius: 7px;
+  text-decoration: none;
+}
+.demoBar button:hover {
+  background: #ffffff1c;
+}
+.demoTitle {
+  font-weight: 650;
+}
+.demoTitle svg {
+  color: #adc6ff;
+}
+.demoRow,
+.demoAgent,
+.demoComment {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px;
+  overflow-wrap: anywhere;
+  margin: 10px 0 0;
+}
+.demoRow {
+  justify-content: flex-start;
+  gap: 14px;
+}
+.demoRow > span:not(.avatar) {
+  flex: 1;
+}
+.demoRow svg,
+.demoAgent svg {
+  flex: none;
+  color: var(--blue);
+}
+.demoRow .avatar svg {
+  color: inherit;
+}
+.demoRow[aria-pressed='true'] {
+  background: var(--wash);
+  border-color: var(--blue);
+}
+.demoRow small,
+.demoAgent small,
+.demoComment b {
+  display: block;
+  color: var(--soft);
+  font-size: 13px;
+  margin-top: 4px;
+  font-weight: 450;
+}
+.demoAgent strong {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.demoComment {
+  white-space: pre-wrap;
+}
+.demoImage {
+  width: 100%;
+  border-radius: 12px;
+  margin-top: 8px;
+}
+.demoBar a:hover {
+  background: #dce7ff;
+}
+@media (max-width: 780px) {
+  .demoBar > span,
+  .demoBar button span {
+    display: none;
+  }
+  .demoBar {
+    gap: 3px;
+    padding: 0 8px;
+  }
+  .demoBar button,
+  .demoBar a {
+    font-size: 12px;
+    padding: 7px 6px;
+    gap: 4px;
+  }
+  .demoBar a {
+    padding-inline: 9px;
+  }
+}
+@media (max-width: 370px) {
+  .demoBar .demoTitle svg,
+  .demoBar a svg {
+    display: none;
+  }
+  .app .toolbar {
+    gap: 3px;
+    padding: 0 5px;
+  }
+  .app .toolbar .btn {
+    padding-inline: 7px;
+    font-size: 12px;
+  }
+}
+
+.demoBar small {
+  display: none;
+}
+@media (max-width: 780px) {
+  #root {
+    --banner: 66px;
+  }
+  .demoBar {
+    position: relative;
+    padding-bottom: 20px;
+  }
+  .demoBar small {
+    display: block;
+    position: absolute;
+    bottom: 8px;
+    left: 14px;
+    font-size: 11px;
+    color: #d1dafa;
+  }
+}

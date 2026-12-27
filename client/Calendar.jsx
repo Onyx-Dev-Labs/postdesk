@@ -59,7 +59,9 @@ function readPreferences() {
 }
 
 export default function Calendar({ state, button, select, accountId, open, reload, notify }) {
-  const [view, setView] = useState(readPreferences)
+  const [view, setView] = useState(() =>
+    state.publicDemo ? { ...preferences, mode: 'Flex' } : readPreferences(),
+  )
   const { mode, sunday } = view
   const [zone, setZone] = useState(state.zone)
   const now = DateTime.now().setZone(zone)
@@ -136,7 +138,7 @@ export default function Calendar({ state, button, select, accountId, open, reloa
   }, [])
   useEffect(() => {
     try {
-      localStorage.setItem('postdesk.calendar', JSON.stringify(view))
+      if (!state.publicDemo) localStorage.setItem('postdesk.calendar', JSON.stringify(view))
     } catch {
       /* Optional preferences. */
     }
@@ -343,10 +345,12 @@ export default function Calendar({ state, button, select, accountId, open, reloa
           <Globe size={15} />
           {zone}
         </button>
-        <button className="btn secondary launchButton" onClick={() => manage({ root: null })}>
-          <Link2 size={15} />
-          Launch
-        </button>
+        {!state.publicDemo && (
+          <button className="btn secondary launchButton" onClick={() => manage({ root: null })}>
+            <Link2 size={15} />
+            Launch
+          </button>
+        )}
         <button className="btn secondary" onClick={() => open('slots', single?.id)}>
           <Clock3 size={15} />
           Posting times

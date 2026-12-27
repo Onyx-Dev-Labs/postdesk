@@ -148,7 +148,7 @@ export function Editor({
                 ) : (
                   <>
                     <span>
-                      Review<span className="reviewText"> &amp; publish</span>
+                      Review{!state.publicDemo && <span className="reviewText"> &amp; publish</span>}
                     </span>
                     <ArrowRight size={15} />
                   </>
@@ -237,7 +237,11 @@ export function Editor({
           <div className={t.replyTo ? 'manuscript replySheet' : 'manuscript'}>
             {d.status === 'trashed' && (
               <div className="note warn trashNotice">
-                <span>Deletes {fmt(d.purgeAt, state.zone, 'MMM d, yyyy · h:mm a ZZZZ')}</span>
+                <span>
+                  {state.publicDemo
+                    ? 'In demo Trash'
+                    : 'Deletes ' + fmt(d.purgeAt, state.zone, 'MMM d, yyyy · h:mm a ZZZZ')}
+                </span>
                 <button className="red" onClick={() => open('purge')}>
                   Delete permanently
                 </button>
@@ -419,34 +423,41 @@ export function Editor({
                           : null
                       }
                     />
-                    {draft && x && !t.article && p.mediaIds.length > 0 && canAddPost && (
-                      <small>
-                        For photos and video together,{' '}
-                        <button className="blue" onClick={() => add(i)}>
-                          add a separate thread post
-                        </button>
-                        .
-                      </small>
-                    )}
+                    {!state.publicDemo &&
+                      draft &&
+                      x &&
+                      !t.article &&
+                      p.mediaIds.length > 0 &&
+                      canAddPost && (
+                        <small>
+                          For photos and video together,{' '}
+                          <button className="blue" onClick={() => add(i)}>
+                            add a separate thread post
+                          </button>
+                          .
+                        </small>
+                      )}
                     {draft && (
                       <div className="tools">
-                        {!x && <LinkedInTools {...{ t, open, state }} />}
+                        {!state.publicDemo && !x && <LinkedInTools {...{ t, open, state }} />}
                         {state.mediaEnabled !== false &&
                           !t.repostUrn &&
                           !(i === 0 && t.poll) &&
                           !p.mediaIds.some(
                             (id) => state.media.find((m) => m.id === id)?.mime === 'application/pdf',
                           ) &&
-                          p.mediaIds.length < (t.article ? 1 : 20) &&
+                          p.mediaIds.length < (t.article || state.publicDemo ? 1 : 20) &&
                           !hasVideo(state, p) &&
                           icon(ImagePlus, 'Add image', () => open('media', i))}
-                        {state.mediaEnabled !== false &&
+                        {!state.publicDemo &&
+                          state.mediaEnabled !== false &&
                           !t.repostUrn &&
                           !t.article &&
                           !(i === 0 && t.poll) &&
                           !p.mediaIds.length &&
                           icon(Video, 'Add video', () => open('video', i))}
-                        {x &&
+                        {!state.publicDemo &&
+                          x &&
                           i === 0 &&
                           !t.article &&
                           icon(MessageSquareReply, 'Reply, quote or add disclosures', () =>
