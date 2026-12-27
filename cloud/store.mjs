@@ -45,6 +45,13 @@ export class CloudStore extends WorkspaceStore {
       if (processor) return avatar(env, bytes)
       // Keep small provider thumbnails private even without an attachment processor.
       if (!['x', 'linkedin'].includes(platform) || bytes.length >= 100000) return null
+      // X pads some PNG thumbnails with ASCII spaces after IEND. Remove only
+      // that padding before the usual chunk, checksum and end-of-file checks.
+      if (platform === 'x' && bytes[0] === 0x89) {
+        let end = bytes.length
+        while (bytes[end - 1] === 0x20) end--
+        bytes = bytes.subarray(0, end)
+      }
       return sanitizeImage(bytes, bytes[0] === 0x89 ? 'image/png' : 'image/jpeg')
     }
     if (!this.all('PRAGMA table_info(media)').some((column) => column.name === 'key')) {
