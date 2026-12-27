@@ -4,10 +4,10 @@ Postdesk runs one private workspace per Worker. A single SQLite-backed Durable O
 
 ## Choose the installation
 
-- **New text workspace.** [Deploy with Wrangler](#deploy-with-wrangler) to control the deployment token, or [connect GitHub](#connect-github) for automatic deployments. Both start with the root `wrangler.jsonc`. They support text, threads, approvals and scheduling without Docker or R2. Uploads and automatic profile pictures start off.
+- **New text workspace.** [Deploy with Wrangler](#deploy-with-wrangler) to control the deployment token, or [connect GitHub](#connect-github) for automatic deployments. Both start with the root `wrangler.jsonc`. They support text, threads, approvals and scheduling without Docker or R2. File uploads start off. Small X and LinkedIn profile thumbnails are cached automatically.
 - **Existing Worker.** Follow the [upgrade guide](upgrade.md#cloudflare-worker). The deploy button creates a new installation.
 - **Small media on Workers Free.** Follow [SQLite media setup](free-media.md) to enable images up to 5 MB and H.264 MP4 files up to 32 MB. The shared attachment quota is 512 MB.
-- **Automatic profile photos, larger videos or a local migration.** Use the [media configuration](#enable-media). For a migration, prepare the [offline backup](migration.md) first. Use the original encryption key on the first request. Creating a blank workspace with a different key will prevent import.
+- **Full image processing, larger videos or a local migration.** Use the [media configuration](#enable-media). For a migration, prepare the [offline backup](migration.md) first. Use the original encryption key on the first request. Creating a blank workspace with a different key will prevent import.
 
 ## Deploy with Wrangler
 

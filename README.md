@@ -31,7 +31,7 @@ Choose one method for a new text-only workspace. Both keep drafts available whil
 2. [Review the build token](docs/cloudflare.md#limit-the-build-token) under **Advanced settings**. If the requested access is too broad, stop and use Wrangler instead.
 3. [Set both secrets and protect the workspace](docs/cloudflare.md#secrets-and-access) before connecting social accounts.
 
-For [small media uploads on Workers Free](docs/free-media.md), enable private SQLite attachments. Automatic profile picture processing and larger videos use the [optional paid deployment](docs/cloudflare.md#enable-media).
+For [small media uploads on Workers Free](docs/free-media.md), enable private SQLite attachments. Small JPEG and PNG profile pictures work on Workers Free. Larger videos and full image processing use the [optional paid deployment](docs/cloudflare.md#enable-media).
 
 To verify a fresh build without cloud credentials, run the [local Cloudflare installation check](docs/install-test.md).
 

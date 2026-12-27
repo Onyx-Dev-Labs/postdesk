@@ -483,7 +483,7 @@ test('X OAuth retrieves the photo in the existing lookup, without sending OAuth 
   assert.equal((await sharp(identity.photo).metadata()).format, 'webp')
   assert.equal(api.calls.length, 3)
   assert.equal(api.calls[2].url, url)
-  assert.equal(api.calls[2].headers, undefined)
+  assert.deepEqual(api.calls[2].headers, { Accept: 'image/jpeg, image/png' })
   assert.equal(api.calls[2].redirect, 'error')
   const other = mock(account('https://pbs.twimg.com.example.org/profile_images/12/test.jpg'))
   assert.equal((await other.exchange({ ...oauth, platform: 'x' })).identity.photo, undefined)

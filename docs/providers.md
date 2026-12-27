@@ -59,7 +59,9 @@ If X shows **Something went wrong** before asking for consent, check the saved c
 
 Use the [X Developer Console](https://docs.x.com/fundamentals/developer-portal) to configure an OAuth 2.0 confidential client with read and write access. Postdesk uses [authorization code with PKCE](https://docs.x.com/fundamentals/authentication/oauth-2-0/user-access-token) and requests `tweet.read tweet.write users.read media offline.access`. X now lists [media as the upload scope](https://docs.x.com/fundamentals/authentication/oauth-2-0/authorization-code). The application obtains the account ID and handle from [the authenticated user endpoint](https://docs.x.com/x-api/users/get-my-user).
 
-Postdesk requests `profile_image_url` during the existing OAuth identity lookup. It downloads the image from X’s image host without forwarding the account token, then keeps a small copy in the workspace database. Displaying the profile or opening Analyze uses no additional X API reads. Use **Add account** to reauthorize an existing API profile if its picture changes. Reauthorization includes a potentially billable user lookup. Browser profiles use initials.
+Postdesk requests `profile_image_url` during the existing OAuth identity lookup. It downloads the image from X’s image host without forwarding the account token and keeps a private copy. Workers Free accepts JPEG and PNG thumbnails under 100,000 bytes even when file uploads are off. Browser profiles use initials.
+
+To update an API profile without reconnecting, go to **Settings → Accounts**, select **Refresh X photo** beside the account and confirm the handle and estimated charge. Each manual refresh requests one [X user read](https://docs.x.com/x-api/getting-started/pricing) outside the analytics budget. Viewing a cached photo uses no X credits. If a photo is unavailable or unsupported, Postdesk keeps the previous picture or initials.
 
 Every X profile gets a separate grant under the same developer app. Switch to the right profile on X before each authorization. Connecting a previously linked identity renews that grant. Reauthorize when access is revoked or refresh fails.
 

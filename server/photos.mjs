@@ -11,7 +11,9 @@ export async function xPhoto(url, fetchImpl = fetch, transform = avatar) {
     )
   )
     return null
-  return download(url, fetchImpl, transform)
+  return download(url, fetchImpl, (bytes) => transform(bytes, 'x'), {
+    Accept: 'image/jpeg, image/png',
+  })
 }
 
 export async function linkedInPhoto(url, fetchImpl = fetch, transform = avatar) {

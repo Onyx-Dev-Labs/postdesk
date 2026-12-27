@@ -27,10 +27,19 @@ let activeHandle = 'wrong_account'
 const photo = await sharp({ create: { width: 50, height: 50, channels: 3, background: 'red' } })
   .webp()
   .toBuffer()
+let photoReads = 0
 let checks = 0
 let creditChecks = 0
 let analyticsCalls = 0
 const providers = {
+  refreshXPhoto: async ({ remote, tokens }) => {
+    assert.equal(remote, '300')
+    assert.equal(tokens.accessToken, accessToken)
+    photoReads++
+    return sharp({ create: { width: 48, height: 48, channels: 3, background: 'green' } })
+      .webp()
+      .toBuffer()
+  },
   refreshLinkedInPhoto: async ({ remote, tokens }) => {
     assert.equal(remote, 'Member_123')
     assert.equal(tokens.accessToken, accessToken)
@@ -198,6 +207,22 @@ try {
   await avatar.evaluate((img) => img.decode())
   assert.equal(await avatar.evaluate((img) => img.naturalWidth), 50)
   assert.equal((await fetch(origin + store.accounts()[1].photo)).status, 401)
+  const refresh = 'Refresh X photo for @south_test'
+  assert.equal(await button(refresh).count(), 1)
+  await click(refresh)
+  await dialog.getByText(/\$0.01/).waitFor()
+  await click('Cancel')
+  await page.setViewportSize({ width: 390, height: 844 })
+  await click(refresh)
+  assert.ok(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth + 1))
+  assert.equal(photoReads, 0)
+  await click('Refresh photo')
+  await button(refresh).waitFor()
+  await avatar.evaluate((img) => img.decode())
+  assert.equal(await avatar.evaluate((img) => img.naturalWidth), 48)
+  await page.setViewportSize({ width: 1320, height: 920 })
+  assert.equal(photoReads, 1)
+  assert.equal(sends.length, 0)
   await click('Remove browser profile @south_test')
   await dialog.getByText(/Move 1 draft to/).waitFor()
   await click('Cancel')

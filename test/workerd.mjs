@@ -428,6 +428,89 @@ test('automatic delivery requires an owner grant and works through the cloud ala
   await submit(403, 'disabled')
 })
 
+test('X thumbnails on Workers Free use the OAuth lookup and refresh only after owner confirmation', async (t) => {
+  const { default: sharp } = await import('sharp')
+  const grant = random()
+  const make = sharp({ create: { width: 48, height: 48, channels: 3, background: 'blue' } })
+  const png = await make.png().toBuffer()
+  const jpeg = await make.jpeg().withMetadata().toBuffer()
+  let bytes = jpeg
+  let remote = '8765'
+  let reads = 0
+  let downloads = 0
+  const image = 'https://pbs.twimg.com/profile_images/8765/fixture_normal.jpg'
+  const { start, login, request, read } = fixture(t, async (req) => {
+    if (req.url === 'https://api.x.com/2/oauth2/token')
+      return Response.json({ access_token: grant, expires_in: 3600 })
+    if (req.url === 'https://api.x.com/2/users/me?user.fields=profile_image_url') {
+      assert.equal(req.headers.get('authorization'), 'Bearer ' + grant)
+      reads++
+      return Response.json({
+        data: { id: remote, name: 'Fixture', username: 'fixture', profile_image_url: image },
+      })
+    }
+    assert.equal(req.url, image)
+    assert.ok(!req.headers.has('authorization') && !req.headers.has('cookie'))
+    downloads++
+    return new Response(bytes)
+  })
+  await start({ POSTDESK_SQLITE_MEDIA: 'true' }, [])
+  const route = '/api/x-photo'
+  await request(route, { id: 1, confirmPaid: true }, 401)
+  await login()
+  await request('/api/x-app', { clientId: random(), clientSecret: random() })
+  async function connect() {
+    const { link } = await request('/api/connect', { platform: 'x' })
+    const state = new URL(link).searchParams.get('state')
+    assert.equal(
+      await request('/oauth/x/callback?code=test&state=' + state, null, 303),
+      '/?connection=success',
+    )
+  }
+  await connect()
+  const account = async () => (await request('/api/state')).accounts[0]
+  const { id, photo } = await account()
+  assert.ok(photo?.startsWith('/api/photos/'))
+  const first = await read(photo)
+  assert.equal(first.headers.get('content-type'), 'image/jpeg')
+  assert.ok(!(await sharp(Buffer.from(await first.arrayBuffer())).metadata()).exif)
+  const browser = await request('/api/connect', {
+    platform: 'x',
+    method: 'browser',
+    name: 'Local',
+    handle: '@example',
+  })
+  const { token } = await request('/api/grant', { name: 'Writer', accountIds: [id] })
+  const body = { id, confirmPaid: true }
+  await request(route, body, 403, token)
+  await request(photo, null, 403, token)
+  await request(route, { id }, 422)
+  await request(route, { ...body, id: browser.id }, 422)
+  assert.deepEqual([reads, downloads], [1, 1])
+  remote = '9988'
+  await request(route, body, 422)
+  assert.equal(downloads, 1)
+  remote = '8765'
+  bytes = Buffer.from('invalid')
+  await request(route, body, 422)
+  await connect()
+  assert.equal((await account()).photo, photo)
+  bytes = Buffer.alloc(100000)
+  await request(route, body, 422)
+  assert.equal((await account()).photo, photo)
+  bytes = png
+  await request(route, body)
+  assert.deepEqual([reads, downloads], [6, 5])
+  await start({}, [])
+  const latest = (await account()).photo
+  assert.notEqual(latest, photo)
+  assert.equal((await read(photo)).status, 404)
+  const result = await read(latest)
+  assert.equal(result.headers.get('content-type'), 'image/png')
+  assert.equal((await sharp(Buffer.from(await result.arrayBuffer())).metadata()).width, 48)
+  assert.equal(reads, 6)
+})
+
 test('LinkedIn OAuth setup, identity, reconnection and calendar receipts survive Worker restart', async (t) => {
   const clientId = random(),
     clientSecret = random(),

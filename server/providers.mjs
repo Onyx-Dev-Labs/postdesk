@@ -288,6 +288,12 @@ export function createProviders({
     })
   }
 
+  async function refreshXPhoto({ remote, tokens }) {
+    const user = await xUser(tokens)
+    validate(user?.id === remote, 'X account changed. Reconnect the original profile.')
+    return xPhoto(user.profile_image_url, fetchImpl, avatar)
+  }
+
   async function refreshLinkedInPhoto({ remote, tokens }) {
     const user = await linkedInUser(tokens)
     validate(user?.sub === remote, 'LinkedIn member changed. Reconnect the original profile.')
@@ -651,6 +657,7 @@ export function createProviders({
     configured,
     authorize,
     exchange,
+    refreshXPhoto,
     refreshLinkedInPhoto,
     linkedInPage: linkedInPageClient(request, linkedInVersion),
     linkedInMetrics: linkedInMetrics(request, linkedInVersion),
