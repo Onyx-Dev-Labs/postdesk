@@ -15,7 +15,7 @@ Use this path for a **new text-only workspace** in a Workers Free account with a
 
 ### Build and choose a new Worker name
 
-On a trusted machine with Node.js 22.19 or newer, open Bash in the root of a clean [Postdesk checkout](https://github.com/seaninman/postdesk). Build before entering any credentials.
+On a trusted machine with Node.js 22.19 or newer, open Bash in the root of a clean [Postdesk checkout](https://github.com/Onyx-Dev-Labs/postdesk). Build before entering any credentials.
 
 ```bash
 npm ci && npm run build
@@ -94,10 +94,10 @@ Revoke the token and check owner sign-in, anonymous denial and the saved draft. 
 
 Cloudflare's [guided deployment](https://developers.cloudflare.com/workers/platform/deploy-buttons/) creates a copy in your Git account. Pushes to the copy's production branch automatically deploy to your Worker.
 
-1. Open [Deploy to Cloudflare](https://deploy.workers.cloudflare.com/?url=https://github.com/seaninman/postdesk) and choose the Cloudflare account that will host Postdesk.
+1. Open [Deploy to Cloudflare](https://deploy.workers.cloudflare.com/?url=https://github.com/Onyx-Dev-Labs/postdesk) and choose the Cloudflare account that will host Postdesk.
 2. Under **Git account**, choose the GitHub user or organization that will own the copy. If it is missing, select **New GitHub connection**. Authorize your GitHub user and check that **Cloudflare Workers and Pages** is installed for the intended owner. These are [separate steps](https://developers.cloudflare.com/workers/ci-cd/builds/git-integration/github-integration/).
 3. In GitHub, prefer **Only select repositories**. Keep existing selections intact and limit new access to repositories intended for Cloudflare. If GitHub requires an existing repository and you have none suitable, an empty private repository worked in our test.
-4. If you land on **Select a repository**, reopen [the Postdesk deploy button](https://deploy.workers.cloudflare.com/?url=https://github.com/seaninman/postdesk). Choose your account under **Connected accounts**. The template form should show `OWNER_PASSWORD` and `WORKSPACE_KEY`. If the account is still missing, check [GitHub's installed apps](https://github.com/settings/installations) and your personal app authorization before expanding repository access.
+4. If you land on **Select a repository**, reopen [the Postdesk deploy button](https://deploy.workers.cloudflare.com/?url=https://github.com/Onyx-Dev-Labs/postdesk). Choose your account under **Connected accounts**. The template form should show `OWNER_PASSWORD` and `WORKSPACE_KEY`. If the account is still missing, check [GitHub's installed apps](https://github.com/settings/installations) and your personal app authorization before expanding repository access.
 5. **Check Create private Git repository.** It was unchecked in our test. Pick a project name unused in both GitHub and Cloudflare. Leave **Enable Preview builds** off unless you need them. Review who can push to the production branch.
 
 ## Limit the build token

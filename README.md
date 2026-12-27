@@ -25,7 +25,7 @@ Choose one method for a new text-only workspace. Both keep drafts available whil
 > [!IMPORTANT]
 > **For the button below, select Create private Git repository.** Cloudflare left this unchecked in our test. Choose an unused project name so you can tell the new Worker apart from any existing deployment. A private repository still needs [Cloudflare Access](docs/cloudflare.md#secrets-and-access) to protect the running app.
 
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/seaninman/postdesk)
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/Onyx-Dev-Labs/postdesk)
 
 1. [Connect GitHub](docs/cloudflare.md#connect-github). If Cloudflare sends you to a repository picker, return here and click the button again.
 2. [Review the build token](docs/cloudflare.md#limit-the-build-token) under **Advanced settings**. If the requested access is too broad, stop and use Wrangler instead.
@@ -42,7 +42,7 @@ Already using Postdesk locally? Read the [migration guide](docs/migration.md) be
 Use Node.js 22.19 or newer and npm. For MP4 support install FFmpeg with `ffprobe` on the server PATH. Run these commands on a trusted computer.
 
 ```sh
-git clone https://github.com/seaninman/postdesk.git
+git clone https://github.com/Onyx-Dev-Labs/postdesk.git
 cd postdesk
 npm ci
 npm run build
@@ -143,9 +143,9 @@ Multi-tenant hosting is outside the current scope. The project is independent of
 ## Updates and community
 
 - [Read the changelog](CHANGELOG.md) and [upgrade an existing workspace](docs/upgrade.md).
-- [Ask a setup question](https://github.com/seaninman/postdesk/discussions) or [report a bug](https://github.com/seaninman/postdesk/issues/new?template=bug.yml). Use fictional examples in public.
-- [Vote on the roadmap](docs/roadmap.md) or [suggest a feature](https://github.com/seaninman/postdesk/issues/new?template=feature.yml).
-- [Report a vulnerability privately](https://github.com/seaninman/postdesk/security/advisories/new).
+- [Ask a setup question](https://github.com/Onyx-Dev-Labs/postdesk/discussions) or [report a bug](https://github.com/Onyx-Dev-Labs/postdesk/issues/new?template=bug.yml). Use fictional examples in public.
+- [Vote on the roadmap](docs/roadmap.md) or [suggest a feature](https://github.com/Onyx-Dev-Labs/postdesk/issues/new?template=feature.yml).
+- [Report a vulnerability privately](https://github.com/Onyx-Dev-Labs/postdesk/security/advisories/new).
 
 ## Contribute
 

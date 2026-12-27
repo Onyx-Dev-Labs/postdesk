@@ -1,11 +1,11 @@
 blank_issues_enabled: false
 contact_links:
   - name: Get help with setup or usage
-    url: https://github.com/seaninman/postdesk/discussions
+    url: https://github.com/Onyx-Dev-Labs/postdesk/discussions
     about: Ask a public question in Q&A using fictional data.
   - name: Vote on the roadmap
-    url: https://github.com/seaninman/postdesk/issues?q=is%3Aissue%20label%3Aenhancement%20in%3Atitle%20Roadmap
+    url: https://github.com/Onyx-Dev-Labs/postdesk/issues?q=is%3Aissue%20label%3Aenhancement%20in%3Atitle%20Roadmap
     about: Add a thumbs-up to the opening post of a proposal.
   - name: Report a security vulnerability privately
-    url: https://github.com/seaninman/postdesk/security/advisories/new
+    url: https://github.com/Onyx-Dev-Labs/postdesk/security/advisories/new
     about: Send a confidential report to the maintainers.

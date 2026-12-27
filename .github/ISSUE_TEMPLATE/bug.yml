@@ -6,8 +6,8 @@ body:
   - type: markdown
     attributes:
       value: |
-        **This report will be public.** [Report security issues privately](https://github.com/seaninman/postdesk/security/advisories/new).
-        For setup help, ask in [Discussions](https://github.com/seaninman/postdesk/discussions).
+        **This report will be public.** [Report security issues privately](https://github.com/Onyx-Dev-Labs/postdesk/security/advisories/new).
+        For setup help, ask in [Discussions](https://github.com/Onyx-Dev-Labs/postdesk/discussions).
         Use fictional details and avoid live posts or paid API requests when reproducing a problem.
   - type: dropdown
     id: deployment

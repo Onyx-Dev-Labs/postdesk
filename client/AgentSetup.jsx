@@ -201,7 +201,7 @@ export function AgentGuide({ id, state, open }) {
             accounts. Verify each signature before acting on an event.
           </p>
           <a
-            href="https://github.com/seaninman/postdesk/blob/main/docs/webhooks.md"
+            href="https://github.com/Onyx-Dev-Labs/postdesk/blob/main/docs/webhooks.md"
             target="_blank"
             rel="noreferrer"
           >
@@ -326,7 +326,7 @@ export function AgentGuide({ id, state, open }) {
           </p>
           {rest && (
             <a
-              href="https://github.com/seaninman/postdesk/blob/main/docs/agents.md#rest"
+              href="https://github.com/Onyx-Dev-Labs/postdesk/blob/main/docs/agents.md#rest"
               target="_blank"
               rel="noreferrer"
             >

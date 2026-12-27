@@ -44,7 +44,7 @@
   "homepage": "https://postdesk.fyi/",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/seaninman/postdesk.git"
+    "url": "git+https://github.com/Onyx-Dev-Labs/postdesk.git"
   },
   "imports": {
     "#avatar": {

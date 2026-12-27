@@ -1,6 +1,6 @@
 # Upgrade Postdesk
 
-Choose a [published release](https://github.com/seaninman/postdesk/releases) and read the [changelog](../CHANGELOG.md) from your running version through the target. Check for storage changes, new environment variables and provider permissions. A beta can change the data format.
+Choose a [published release](https://github.com/Onyx-Dev-Labs/postdesk/releases) and read the [changelog](../CHANGELOG.md) from your running version through the target. Check for storage changes, new environment variables and provider permissions. A beta can change the data format.
 
 ## Before any upgrade
 

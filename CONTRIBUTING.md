@@ -2,9 +2,9 @@
 
 Documentation corrections, tests and focused code changes are welcome.
 
-- Ask setup questions in [GitHub Discussions](https://github.com/seaninman/postdesk/discussions). Include the install method and version. Mark the answer that solved the problem.
-- Use the [bug form](https://github.com/seaninman/postdesk/issues/new?template=bug.yml) for a reproducible problem. Report security concerns [privately](SECURITY.md).
-- [Check the roadmap](docs/roadmap.md) before [proposing a feature](https://github.com/seaninman/postdesk/issues/new?template=feature.yml). For changes to permissions, services or stored data, discuss the design and recovery path before implementation.
+- Ask setup questions in [GitHub Discussions](https://github.com/Onyx-Dev-Labs/postdesk/discussions). Include the install method and version. Mark the answer that solved the problem.
+- Use the [bug form](https://github.com/Onyx-Dev-Labs/postdesk/issues/new?template=bug.yml) for a reproducible problem. Report security concerns [privately](SECURITY.md).
+- [Check the roadmap](docs/roadmap.md) before [proposing a feature](https://github.com/Onyx-Dev-Labs/postdesk/issues/new?template=feature.yml). For changes to permissions, services or stored data, discuss the design and recovery path before implementation.
 
 ## Local development
 

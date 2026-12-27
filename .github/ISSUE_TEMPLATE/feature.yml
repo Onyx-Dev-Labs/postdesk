@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        [Check the roadmap](https://github.com/seaninman/postdesk/blob/main/docs/roadmap.md) and [search existing issues](https://github.com/seaninman/postdesk/issues) first.
+        [Check the roadmap](https://github.com/Onyx-Dev-Labs/postdesk/blob/main/docs/roadmap.md) and [search existing issues](https://github.com/Onyx-Dev-Labs/postdesk/issues) first.
         If a proposal covers your need, add a thumbs-up to its opening post. Use fictional examples here. This issue will be public.
   - type: textarea
     id: workflow

@@ -1,6 +1,6 @@
 # Changelog
 
-[Releases](https://github.com/seaninman/postdesk/releases) · [Upgrade instructions](docs/upgrade.md) · [Roadmap](docs/roadmap.md)
+[Releases](https://github.com/Onyx-Dev-Labs/postdesk/releases) · [Upgrade instructions](docs/upgrade.md) · [Roadmap](docs/roadmap.md)
 
 ## Unreleased
 
@@ -9,9 +9,9 @@
 - Added bug and feature forms, a public roadmap, dependency update proposals and upgrade instructions.
 - Added [writer connection examples](docs/agent-examples.md) for Grokbot, Claude Code, Cursor and other MCP clients.
 
-[Compare main with the first beta](https://github.com/seaninman/postdesk/compare/v0.4.0-beta.1...main).
+[Compare main with the first beta](https://github.com/Onyx-Dev-Labs/postdesk/compare/v0.4.0-beta.1...main).
 
-## [v0.4.0-beta.1](https://github.com/seaninman/postdesk/releases/tag/v0.4.0-beta.1) · 2026-12-25
+## [v0.4.0-beta.1](https://github.com/Onyx-Dev-Labs/postdesk/releases/tag/v0.4.0-beta.1) · 2026-12-25
 
 First public beta for self-hosting.
 
