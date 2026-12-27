@@ -196,7 +196,7 @@ export function Sidebar({
       {tab === 'Trash' ? (
         <div className="trashInfo">
           <Trash2 size={15} />
-          Drafts are deleted after 30 days.
+          {state.publicDemo ? 'Reset to restore sample drafts.' : 'Drafts are deleted after 30 days.'}
         </div>
       ) : (
         <button
@@ -240,7 +240,9 @@ export function Sidebar({
                   <span className="clip">{account.handle}</span>
                   <div className="grow" />
                   {d.status === 'trashed' ? (
-                    <span>Deletes {fmt(d.purgeAt, state.zone, 'MMM d')}</span>
+                    <span>
+                      {state.publicDemo ? 'Trash' : 'Deletes ' + fmt(d.purgeAt, state.zone, 'MMM d')}
+                    </span>
                   ) : d.status === 'manual' ? (
                     <span className="blue">Confirm post</span>
                   ) : d.status === 'opened' ? (
@@ -294,7 +296,9 @@ export function Sidebar({
         <span className={'dot ' + (state.live ? 'live' : '')} />
         {state.live ? (state.paused ? 'API paused' : 'API enabled') : 'Demo workspace'}
         <div className="grow" />
-        <UsageButton usage={state.usage} current={view === 'Usage'} navigate={navigate} />
+        {!state.publicDemo && (
+          <UsageButton usage={state.usage} current={view === 'Usage'} navigate={navigate} />
+        )}
         {icon(
           Trash2,
           'Trash',

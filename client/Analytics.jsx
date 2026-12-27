@@ -52,7 +52,7 @@ function value(k, n) {
 const timestamp = (ms, zone) =>
   ms ? DateTime.fromMillis(ms, { zone }).toFormat('LLL d, h:mm a') : 'No data yet'
 
-function Trend({ report, labels = defaultLabels, note, initialMetric = 'impressions', empty }) {
+export function Trend({ report, labels = defaultLabels, note, initialMetric = 'impressions', empty }) {
   const [key, metric] = useState(initialMetric)
   const [hover, point] = useState(null)
   const { totals, series } = report

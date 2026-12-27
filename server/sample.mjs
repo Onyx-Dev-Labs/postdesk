@@ -1,8 +1,7 @@
 import sharp from 'sharp'
 // Original geometric demo artwork. No external images or account data.
-export async function seed(store) {
-  if (store.live || store.accounts().length) return
-  const artwork = await sharp(
+export function sampleArtwork() {
+  return sharp(
     Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" width="1200" height="640">
  <defs>
  <linearGradient id="sky" x1="0" y1="0" x2="0.15" y2="1"><stop stop-color="#689cfa"/><stop offset=".5" stop-color="#aecffd"/><stop offset=".97" stop-color="#fff0cc"/></linearGradient>
@@ -30,6 +29,11 @@ export async function seed(store) {
   )
     .png()
     .toBuffer()
+}
+
+export async function seed(store) {
+  if (store.live || store.accounts().length) return
+  const artwork = await sampleArtwork()
   const image = store.insertImage(
     artwork,
     'image/png',

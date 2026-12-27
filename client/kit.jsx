@@ -17,21 +17,8 @@ import {
   ArrowUpRight,
 } from 'lucide-react'
 import { DateTime } from 'luxon'
-export async function api(path, body) {
-  const res = await fetch(
-    path,
-    body === undefined
-      ? {}
-      : {
-          method: 'POST',
-          headers: { 'content-type': 'application/json', 'x-postdesk': 'owner' },
-          body: JSON.stringify(body),
-        },
-  )
-  const result = await res.json()
-  if (!res.ok) throw Object.assign(new Error(result.error || 'Request failed'), { status: res.status })
-  return result
-}
+import { api } from './api.mjs'
+export { api }
 export const acct = (state, id) =>
   state.accounts.find((a) => a.id === id) ?? state.removedBrowsers?.find((a) => a.id === id)
 export const parts = ({ title, tags, planAt, targets }) => ({ title, tags, targets, planAt })
@@ -182,7 +169,11 @@ export function PostMedia({ post, state, remove }) {
             {video ? (
               <AttachedVideo id={id} />
             ) : (
-              <img src={'/api/media/' + id} alt={m?.alt || 'Attached image'} title={m?.alt} />
+              <img
+                src={state.publicDemo ? '/coast.png' : '/api/media/' + id}
+                alt={m?.alt || 'Attached image'}
+                title={m?.alt}
+              />
             )}
             {remove && icon(X, video ? 'Remove video' : 'Remove image ' + (i + 1), () => remove(id))}
           </div>
