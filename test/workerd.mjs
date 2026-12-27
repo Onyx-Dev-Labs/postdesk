@@ -498,17 +498,23 @@ test('X thumbnails on Workers Free use the OAuth lookup and refresh only after o
   bytes = Buffer.alloc(100000)
   await request(route, body, 422)
   assert.equal((await account()).photo, photo)
-  bytes = png
+  // X can append spaces after IEND. Other trailing data must still fail closed.
+  bytes = Buffer.concat([png, Buffer.from('payload  ')])
+  await request(route, body, 422)
+  assert.equal((await account()).photo, photo)
+  bytes = Buffer.concat([png, Buffer.alloc(56, 0x20)])
   await request(route, body)
-  assert.deepEqual([reads, downloads], [6, 5])
+  assert.deepEqual([reads, downloads], [7, 6])
   await start({}, [])
   const latest = (await account()).photo
   assert.notEqual(latest, photo)
   assert.equal((await read(photo)).status, 404)
   const result = await read(latest)
   assert.equal(result.headers.get('content-type'), 'image/png')
-  assert.equal((await sharp(Buffer.from(await result.arrayBuffer())).metadata()).width, 48)
-  assert.equal(reads, 6)
+  const stored = Buffer.from(await result.arrayBuffer())
+  assert.equal(stored.at(-1), 0x82) // Last byte of the IEND checksum
+  assert.equal((await sharp(stored).metadata()).width, 48)
+  assert.equal(reads, 7)
 })
 
 test('LinkedIn OAuth setup, identity, reconnection and calendar receipts survive Worker restart', async (t) => {
