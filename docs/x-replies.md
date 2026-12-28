@@ -20,9 +20,10 @@ The extension stores a scoped pairing token. It does not read X cookies or sessi
 
 1. If the wrong account is active, switch with X’s account switcher. The reply stays closed until the chosen account is visible.
 2. If the active account cannot be determined, the extension does not open the reply.
-3. When the correct account is active, Postdesk opens the original post, then X opens with the reply text filled in.
+3. When the correct account is active, Postdesk opens the original post, waits for the conversation to load, then opens X with the reply text filled in.
 4. Click **Reply** on X yourself. Opening the composer does not mark the draft as posted. The composer may hide the account switcher. If the active account changes, switch back before posting.
-5. After the reply appears in the conversation, a confirmation toast, or the reply’s own page, the extension marks it posted in Postdesk. Pre-existing posts are ignored. If detection cannot confirm the reply, paste the reply URL in the extension prompt or in Postdesk. **Return to draft** keeps the draft if you cancel.
+5. If you cancel or X returns to the conversation, the extension keeps watching and does not reopen the composer. Use **Open reply composer** only if you want to open it again.
+6. After the reply appears in the conversation, a confirmation toast, or the reply’s own page, the extension marks it posted in Postdesk. Pre-existing posts are ignored. If detection cannot confirm the reply, choose **Confirm manually** and paste the reply URL, or paste it in Postdesk. **Return to draft** keeps the draft if you cancel.
 
 Without the extension, a blocked API reply falls back to **Reply on X**. That older path still moves the reply to Posted as unverified when the composer opens.
 

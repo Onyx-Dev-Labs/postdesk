@@ -90,26 +90,31 @@ const conversation = document.getElementById('conversation')
 if (conversation) {
   const replyTo = conversation.dataset.replyTo
   const original = originals[replyTo] || { handle: '@author', name: 'Author', text: 'Original post ' + replyTo }
-  const existing = JSON.parse(sessionStorage.getItem('x-sim-existing-' + replyTo) || '[]')
-  const last = JSON.parse(sessionStorage.getItem('x-sim-last') || '{}')
-  const replies = existing.slice()
-  if (last.replyTo === replyTo && last.id) replies.push(last)
-  conversation.innerHTML =
-    '<article data-testid="tweet"><strong>' + original.name + ' ' + original.handle + '</strong>' +
-    '<p data-testid="tweetText">' + original.text + '</p>' +
-    '<p class="muted"><a href="/x-sim/i/status/' + replyTo + '">https://x.com/i/status/' + replyTo + '</a></p></article>' +
-    replies.map((item) =>
-      '<article data-testid="tweet"><strong>@' + item.handle + '</strong>' +
-      '<p data-testid="tweetText">' + item.reply + '</p>' +
-      '<p class="muted"><a href="/x-sim/' + item.handle + '/status/' + item.id + '">https://x.com/' + item.handle + '/status/' + item.id + '</a></p></article>'
-    ).join('')
-  if (last.replyTo === replyTo && last.id && params.get('toast') !== '0') {
-    const toast = document.createElement('div')
-    toast.className = 'toast'
-    toast.dataset.testid = 'toast'
-    toast.innerHTML = 'Your post was sent. <a href="/x-sim/' + last.handle + '/status/' + last.id + '">View</a>'
-    document.body.append(toast)
+  const renderConversation = (includeLast) => {
+    const existing = JSON.parse(sessionStorage.getItem('x-sim-existing-' + replyTo) || '[]')
+    const last = JSON.parse(sessionStorage.getItem('x-sim-last') || '{}')
+    const replies = existing.slice()
+    if (includeLast && last.replyTo === replyTo && last.id) replies.push(last)
+    conversation.innerHTML =
+      '<article data-testid="tweet"><strong>' + original.name + ' ' + original.handle + '</strong>' +
+      '<p data-testid="tweetText">' + original.text + '</p>' +
+      '<p class="muted"><a href="/x-sim/i/status/' + replyTo + '">https://x.com/i/status/' + replyTo + '</a></p></article>' +
+      replies.map((item) =>
+        '<article data-testid="tweet"><strong>@' + item.handle + '</strong>' +
+        '<p data-testid="tweetText">' + item.reply + '</p>' +
+        '<p class="muted"><a href="/x-sim/' + item.handle + '/status/' + item.id + '">https://x.com/' + item.handle + '/status/' + item.id + '</a></p></article>'
+      ).join('')
+    if (includeLast && last.replyTo === replyTo && last.id && params.get('toast') !== '0') {
+      const toast = document.createElement('div')
+      toast.className = 'toast'
+      toast.dataset.testid = 'toast'
+      toast.innerHTML = 'Your post was sent. <a href="/x-sim/' + last.handle + '/status/' + last.id + '">View</a>'
+      document.body.append(toast)
+    }
   }
+  conversation.textContent = 'Loading conversation…'
+  setTimeout(() => renderConversation(params.get('late') !== '1'), 900)
+  if (params.get('late') === '1') setTimeout(() => renderConversation(true), 2400)
 }
 const reply = document.getElementById('reply')
 const send = document.getElementById('send')
@@ -126,8 +131,9 @@ if (send && reply) {
       'x-sim-last',
       JSON.stringify({ handle, id, reply: reply.value, replyTo }),
     )
-    const after = params.get('after') || 'conversation'
+    const after = params.get('after') || sessionStorage.getItem('x-sim-after') || 'conversation'
     if (after === 'status') location.assign('/x-sim/' + handle + '/status/' + id)
+    else if (after === 'late') location.assign('/x-sim/i/status/' + replyTo + '?late=1')
     else location.assign('/x-sim/i/status/' + replyTo + (after === 'toast' ? '?toast=1' : ''))
   }
 }
@@ -136,11 +142,11 @@ if (copy) {
   const last = JSON.parse(sessionStorage.getItem('x-sim-last') || '{}')
   copy.textContent = last.reply || 'Simulated reply'
 }
-const reveal = document.getElementById('reveal')
-if (reveal) {
-  reveal.onclick = () => {
-    document.body.classList.remove('composer')
-    document.querySelector('header .switcher').style.display = ''
+const cancel = document.getElementById('cancel')
+if (cancel) {
+  cancel.onclick = () => {
+    const replyTo = new URLSearchParams(location.search).get('in_reply_to') || ''
+    location.assign('/x-sim/i/status/' + replyTo)
   }
 }
 `
@@ -176,7 +182,7 @@ export function serveXSim(url) {
        <p class="muted">Replying to post ${escapeHtml(replyTo)}</p>
        <label>Reply text<textarea id="reply">${escapeHtml(text)}</textarea></label>
        <p><button type="button" id="send">Reply</button></p>
-       <p><button type="button" class="secondary" id="reveal">Show account switcher</button></p>`,
+       <p><button type="button" class="secondary" id="cancel">Cancel</button></p>`,
       true,
     )
   }

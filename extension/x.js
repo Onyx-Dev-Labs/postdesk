@@ -1,5 +1,8 @@
 const overlayId = 'postdesk-reply-overlay'
 const detect = globalThis.PostdeskDetect
+let overlayKey = ''
+let confirmOpen = false
+let ticking = false
 
 function simulated() {
   return !!document.querySelector('meta[name="postdesk-x-sim"]')
@@ -11,37 +14,82 @@ function originalUrl(job) {
     : 'https://x.com/i/status/' + job.replyTo
 }
 
-function show(message, extra) {
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms))
+}
+
+function show(message, actions = []) {
+  const key = JSON.stringify({ message, actions: actions.map((action) => action.id), confirmOpen })
   let node = document.getElementById(overlayId)
+  if (node && overlayKey === key) return
+  const typed = node?.querySelector('input[name="url"]')?.value || ''
   if (!node) {
     node = document.createElement('div')
     node.id = overlayId
     document.documentElement.append(node)
   }
-  node.innerHTML = '<strong>Postdesk reply</strong><p></p>'
-  node.querySelector('p').textContent = message
-  if (extra) node.append(extra)
+  node.replaceChildren()
+  const title = document.createElement('strong')
+  title.textContent = 'Postdesk reply'
+  const text = document.createElement('p')
+  text.textContent = message
+  node.append(title, text)
+  const row = document.createElement('div')
+  row.className = 'actions'
+  for (const action of actions) {
+    const button = document.createElement('button')
+    button.type = 'button'
+    button.textContent = action.label
+    button.addEventListener('click', action.onClick)
+    row.append(button)
+  }
+  if (actions.length) node.append(row)
+  if (confirmOpen) node.append(confirmForm(typed))
+  overlayKey = key
 }
 
 function hide() {
   document.getElementById(overlayId)?.remove()
+  overlayKey = ''
+  confirmOpen = false
 }
 
-function confirmForm(job) {
+function confirmForm(typed) {
   const form = document.createElement('form')
-  form.innerHTML =
-    '<label>Reply URL<input name="url" type="url" required placeholder="https://x.com/' +
-    job.handle.slice(1) +
-    '/status/…" /></label><button type="submit">Mark posted</button>'
+  const label = document.createElement('label')
+  label.textContent = 'Reply URL'
+  const input = document.createElement('input')
+  input.name = 'url'
+  input.type = 'url'
+  input.required = true
+  input.placeholder = 'https://x.com/handle/status/…'
+  input.value = typed
+  label.append(input)
+  const button = document.createElement('button')
+  button.type = 'submit'
+  button.textContent = 'Mark posted'
+  form.append(label, button)
   form.addEventListener('submit', async (event) => {
     event.preventDefault()
-    const url = new FormData(form).get('url')
-    const result = await chrome.runtime.sendMessage({ type: 'published', url })
+    const result = await chrome.runtime.sendMessage({ type: 'published', url: input.value })
+    confirmOpen = false
     show(
       result?.ok ? 'Reply marked as posted in Postdesk.' : result?.error || 'Could not save the reply.',
     )
   })
   return form
+}
+
+function confirmAction() {
+  return {
+    id: 'confirm',
+    label: confirmOpen ? 'Hide confirmation' : 'Confirm manually',
+    onClick: () => {
+      confirmOpen = !confirmOpen
+      overlayKey = ''
+      tick()
+    },
+  }
 }
 
 async function baseline(job) {
@@ -53,14 +101,67 @@ async function saveBaseline(job, ids) {
   await chrome.storage.local.set({ ['seen:' + job.id]: ids })
 }
 
+function composerOpened(job) {
+  return sessionStorage.getItem('postdesk-opened-' + job.id) === '1'
+}
+
+function markComposerOpened(job) {
+  sessionStorage.setItem('postdesk-opened-' + job.id, '1')
+}
+
+function composerForJob(job) {
+  if (!detect.composerOpen(location)) return false
+  const target = new URL(location.href).searchParams.get('in_reply_to')
+  return !target || target === job.replyTo
+}
+
+async function conversationIds(job) {
+  const deadline = Date.now() + 8000
+  while (Date.now() < deadline) {
+    const ids = detect.collectStatusIds(document, location)
+    if (ids.includes(job.replyTo) || document.querySelector('article')) {
+      await sleep(700)
+      const settled = detect.collectStatusIds(document, location)
+      if (settled.includes(job.replyTo) || document.querySelector('article')) return settled
+    }
+    await sleep(200)
+  }
+  return null
+}
+
 async function markPublished(job, published) {
   show('Reply detected. Saving it in Postdesk…')
   const result = await chrome.runtime.sendMessage({ type: 'published', url: published.url })
-  if (result?.ok) await chrome.storage.local.remove('seen:' + job.id)
+  if (result?.ok) {
+    await chrome.storage.local.remove('seen:' + job.id)
+    sessionStorage.removeItem('postdesk-opened-' + job.id)
+  }
   show(result?.ok ? 'Reply marked as posted in Postdesk.' : result?.error || 'Could not save the reply.')
 }
 
+function watchActions(job, intent) {
+  const actions = [confirmAction()]
+  if (intent) {
+    actions.unshift({
+      id: 'reopen',
+      label: 'Open reply composer',
+      onClick: () => location.assign(intent),
+    })
+  }
+  return actions
+}
+
 async function tick() {
+  if (ticking) return
+  ticking = true
+  try {
+    await runTick()
+  } finally {
+    ticking = false
+  }
+}
+
+async function runTick() {
   if (!simulated() && !/(^|\.)x\.com$|(^|\.)twitter\.com$/.test(location.hostname)) return
   if (simulated() && !location.pathname.startsWith('/x-sim')) return
   const { job, intent } = (await chrome.runtime.sendMessage({ type: 'account' })) || {}
@@ -75,15 +176,16 @@ async function tick() {
     return
   }
   const handle = detect.visibleHandle(document)
-  const composer = detect.composerOpen(location)
+  const composer = composerForJob(job)
   if (composer) {
+    markComposerOpened(job)
     if (!(await baseline(job))) await saveBaseline(job, detect.collectStatusIds(document, location))
     if (handle && handle !== job.handle.toLowerCase()) {
       show(
         'The active account changed. Switch back to ' +
           job.handle +
           ' with X’s account switcher before posting. Postdesk will not switch accounts for you.',
-        confirmForm(job),
+        [confirmAction()],
       )
       return
     }
@@ -91,14 +193,14 @@ async function tick() {
       show(
         'The composer may hide the account switcher. Confirm you are posting as ' +
           job.handle +
-          ' before clicking Reply. If Postdesk cannot detect the published reply, paste its URL.',
-        confirmForm(job),
+          ' before clicking Reply.',
+        [confirmAction()],
       )
       return
     }
     show(
       'Reply is filled in. Click Reply on X to publish. Postdesk will mark it posted after it appears.',
-      confirmForm(job),
+      [confirmAction()],
     )
     return
   }
@@ -120,16 +222,23 @@ async function tick() {
       location.assign(originalUrl(job))
       return
     }
-    await saveBaseline(job, detect.collectStatusIds(document, location))
+    show('Waiting for the original post to finish loading before watching for your reply…')
+    const ids = await conversationIds(job)
+    if (!ids) {
+      show('The original post is still loading. The reply composer was not opened.')
+      return
+    }
+    await saveBaseline(job, ids)
   }
-  if (intent && location.href !== intent) {
+  if (!composerOpened(job) && intent) {
+    markComposerOpened(job)
     show('Correct account is active. Opening the prefilled reply…')
     location.assign(intent)
     return
   }
   show(
-    'Waiting for the published reply. If it does not appear here, paste the reply URL.',
-    confirmForm(job),
+    'Watching for the published reply. The composer will not reopen unless you choose to open it.',
+    watchActions(job, intent),
   )
 }
 

@@ -97,6 +97,12 @@ try {
       '@bbqpitmap · Account'
     window.dispatchEvent(new Event('x-sim-account'))
   })
+  await xpage.getByRole('button', { name: 'Confirm manually', exact: true }).click()
+  const replyUrl = xpage.getByLabel('Reply URL')
+  await replyUrl.fill('https://x.com/bbqpitmap/status/123456')
+  await xpage.waitForTimeout(1800)
+  assert.equal(await replyUrl.inputValue(), 'https://x.com/bbqpitmap/status/123456')
+  await xpage.getByRole('button', { name: 'Hide confirmation', exact: true }).click()
   await xpage.getByRole('button', { name: 'Reply', exact: true }).click()
   await xpage.waitForURL(origin + '/x-sim/i/status/42424202*', { timeout: 10000 })
   await page.waitForFunction(() =>
@@ -172,6 +178,77 @@ try {
     extra.id,
   )
   console.log('Passed pre-existing reply ignored and manual confirmation')
+
+  const cancelDraft = await page.evaluate(async () => {
+    const state = await fetch('/api/state').then((r) => r.json())
+    const accountId = state.accounts.find((a) => a.handle === '@bbqpitmap').id
+    return fetch('/api/create', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-postdesk': 'owner' },
+      body: JSON.stringify({
+        data: {
+          title: 'Cancel reply check',
+          targets: [
+            {
+              accountId,
+              replyTo: '42424202',
+              replyPreview: {
+                id: '42424202',
+                handle: '@weekendcook',
+                name: 'Weekend Cook',
+                text: 'Anyone know a good Saturday barbecue spot nearby?',
+              },
+              posts: [{ text: 'The river trailer is open Saturday.' }],
+            },
+          ],
+        },
+      }),
+    }).then((r) => r.json())
+  })
+  await page.goto(origin)
+  await page.getByRole('button', { name: 'Write', exact: true }).click()
+  await page.locator('.snippet').filter({ hasText: 'Cancel reply check' }).click()
+  await page.getByRole('button', { name: 'Send as @bbqpitmap', exact: true }).click()
+  const cancelOpen = context.waitForEvent('page', { timeout: 15000 })
+  await page
+    .locator('dialog[open]')
+    .getByRole('button', { name: 'Send as @bbqpitmap', exact: true })
+    .click()
+  const xpage3 = await cancelOpen
+  await xpage3.getByText(/Switch to @bbqpitmap/).waitFor()
+  await xpage3.getByTestId('SideNav_AccountSwitcher_Button').click()
+  await xpage3.getByRole('button', { name: /BBQ Pit Map @bbqpitmap/ }).click()
+  await xpage3.waitForURL(origin + '/x-sim/intent*', { timeout: 10000 })
+  await xpage3.getByRole('button', { name: 'Cancel', exact: true }).click()
+  await xpage3.waitForURL(origin + '/x-sim/i/status/42424202*', { timeout: 10000 })
+  await xpage3.getByRole('button', { name: 'Open reply composer', exact: true }).waitFor()
+  await xpage3.waitForTimeout(2000)
+  assert.match(xpage3.url(), /\/x-sim\/i\/status\/42424202/)
+  const canceled = await page.evaluate(async (id) => {
+    const state = await fetch('/api/state').then((r) => r.json())
+    return state.drafts.find((d) => d.id === id)
+  }, cancelDraft.id)
+  assert.equal(canceled.status, 'replying')
+  await xpage3.getByRole('button', { name: 'Open reply composer', exact: true }).click()
+  await xpage3.waitForURL(origin + '/x-sim/intent*', { timeout: 10000 })
+  await xpage3.evaluate(() => sessionStorage.setItem('x-sim-after', 'late'))
+  await xpage3.getByRole('button', { name: 'Reply', exact: true }).click()
+  await xpage3.waitForURL(origin + '/x-sim/i/status/42424202*', { timeout: 10000 })
+  await xpage3.waitForTimeout(1200)
+  assert.match(xpage3.url(), /\/x-sim\/i\/status\/42424202/)
+  const waiting = await page.evaluate(async (id) => {
+    const state = await fetch('/api/state').then((r) => r.json())
+    return state.drafts.find((d) => d.id === id)
+  }, cancelDraft.id)
+  assert.equal(waiting.status, 'replying')
+  await page.waitForFunction(
+    (id) =>
+      fetch('/api/state')
+        .then((r) => r.json())
+        .then((state) => state.drafts.find((d) => d.id === id)?.status === 'posted'),
+    cancelDraft.id,
+  )
+  console.log('Passed composer cancel, explicit reopen, and delayed reply detection')
 } finally {
   await context?.close()
   if (service.exitCode === null && service.signalCode === null) {

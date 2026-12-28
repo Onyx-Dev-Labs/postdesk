@@ -35,3 +35,9 @@
 #postdesk-reply-overlay button {
   justify-self: start;
 }
+#postdesk-reply-overlay .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
