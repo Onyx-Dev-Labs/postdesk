@@ -35,7 +35,7 @@ try {
   ])
   context = await chromium.launchPersistentContext(profile, {
     executablePath,
-    headless: false,
+    headless: true,
     ignoreDefaultArgs: ['--disable-extensions'],
     args: [`--disable-extensions-except=${extension}`, `--load-extension=${extension}`],
     viewport: { width: 1280, height: 860 },
