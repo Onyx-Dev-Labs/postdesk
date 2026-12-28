@@ -10,7 +10,10 @@
   border-radius: 16px;
   box-shadow: 0 12px 40px #0003;
   padding: 16px;
-  font: 14px/1.45 Inter, system-ui, sans-serif;
+  font:
+    14px/1.45 Inter,
+    system-ui,
+    sans-serif;
 }
 #postdesk-reply-overlay strong {
   display: block;
@@ -18,4 +21,17 @@
 }
 #postdesk-reply-overlay p {
   margin: 0;
+}
+#postdesk-reply-overlay form {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+}
+#postdesk-reply-overlay input {
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 4px;
+}
+#postdesk-reply-overlay button {
+  justify-self: start;
 }

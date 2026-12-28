@@ -1,4 +1,4 @@
-const page = (title, body) => `<!doctype html>
+const page = (title, body, composer = false) => `<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
@@ -20,15 +20,22 @@ const page = (title, body) => `<!doctype html>
     .menu { position: absolute; right: 0; top: 110%; background: #fff; border: 1px solid #cfd9de; border-radius: 12px; padding: 8px; min-width: 220px; box-shadow: 0 8px 24px #0002; }
     .menu button { display: block; width: 100%; text-align: left; background: transparent; color: inherit; margin: 4px 0; }
     article { border-top: 1px solid #eff3f4; padding-top: 12px; margin-top: 12px; }
+    .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #0f1419; color: #fff; padding: 12px 16px; border-radius: 8px; }
+    .toast a { color: #1d9bf0; }
+    body.composer header .switcher { display: none; }
   </style>
 </head>
-<body>
+<body class="${composer ? 'composer' : ''}">
   <header>
     <strong>Simulated X</strong>
-    <div class="switcher">
+    ${
+      composer
+        ? ''
+        : `<div class="switcher">
       <button type="button" class="secondary" data-testid="SideNav_AccountSwitcher_Button" id="account"></button>
       <div class="menu" id="menu" hidden></div>
-    </div>
+    </div>`
+    }
   </header>
   <main>${body}</main>
   <script src="/x-sim/app.js"></script>
@@ -47,24 +54,63 @@ const current = () => sessionStorage.getItem('x-sim-account') || ''
 const accountButton = document.getElementById('account')
 const menu = document.getElementById('menu')
 function renderAccount() {
+  if (!accountButton) return
   const handle = current()
   accountButton.textContent = handle ? handle + ' · Account' : 'Account unavailable'
   menu.innerHTML = accounts
     .map((a) => '<button type="button" data-handle="' + a.handle + '">' + a.name + ' ' + a.handle + '</button>')
     .join('')
 }
-accountButton.onclick = () => {
-  menu.hidden = !menu.hidden
-}
-menu.onclick = (event) => {
-  const handle = event.target.dataset.handle
-  if (!handle) return
-  sessionStorage.setItem('x-sim-account', handle)
-  menu.hidden = true
-  renderAccount()
-  window.dispatchEvent(new Event('x-sim-account'))
+if (accountButton) {
+  accountButton.onclick = () => {
+    menu.hidden = !menu.hidden
+  }
+  menu.onclick = (event) => {
+    const handle = event.target.dataset.handle
+    if (!handle) return
+    sessionStorage.setItem('x-sim-account', handle)
+    menu.hidden = true
+    renderAccount()
+    window.dispatchEvent(new Event('x-sim-account'))
+  }
 }
 renderAccount()
+const originals = {
+  '42424202': { handle: '@weekendcook', name: 'Weekend Cook', text: 'Anyone know a good Saturday barbecue spot nearby?' },
+  '42424201': { handle: '@hungryguest', name: 'Hungry Guest', text: 'Thanks @bbqpitmap — which pit is still serving tonight?' },
+}
+if (params.get('existing') === '1') {
+  const replyTo = params.get('in_reply_to') || location.pathname.split('/').pop()
+  sessionStorage.setItem(
+    'x-sim-existing-' + replyTo,
+    JSON.stringify([{ handle: 'bbqpitmap', id: '11111111', reply: params.get('text') || 'Saturday hours are 11 to 9. The trailer by the river is the one with the blue awning.' }]),
+  )
+}
+const conversation = document.getElementById('conversation')
+if (conversation) {
+  const replyTo = conversation.dataset.replyTo
+  const original = originals[replyTo] || { handle: '@author', name: 'Author', text: 'Original post ' + replyTo }
+  const existing = JSON.parse(sessionStorage.getItem('x-sim-existing-' + replyTo) || '[]')
+  const last = JSON.parse(sessionStorage.getItem('x-sim-last') || '{}')
+  const replies = existing.slice()
+  if (last.replyTo === replyTo && last.id) replies.push(last)
+  conversation.innerHTML =
+    '<article data-testid="tweet"><strong>' + original.name + ' ' + original.handle + '</strong>' +
+    '<p data-testid="tweetText">' + original.text + '</p>' +
+    '<p class="muted"><a href="/x-sim/i/status/' + replyTo + '">https://x.com/i/status/' + replyTo + '</a></p></article>' +
+    replies.map((item) =>
+      '<article data-testid="tweet"><strong>@' + item.handle + '</strong>' +
+      '<p data-testid="tweetText">' + item.reply + '</p>' +
+      '<p class="muted"><a href="/x-sim/' + item.handle + '/status/' + item.id + '">https://x.com/' + item.handle + '/status/' + item.id + '</a></p></article>'
+    ).join('')
+  if (last.replyTo === replyTo && last.id && params.get('toast') !== '0') {
+    const toast = document.createElement('div')
+    toast.className = 'toast'
+    toast.dataset.testid = 'toast'
+    toast.innerHTML = 'Your post was sent. <a href="/x-sim/' + last.handle + '/status/' + last.id + '">View</a>'
+    document.body.append(toast)
+  }
+}
 const reply = document.getElementById('reply')
 const send = document.getElementById('send')
 if (send && reply) {
@@ -75,22 +121,27 @@ if (send && reply) {
       return
     }
     const id = String(Date.now())
+    const replyTo = new URLSearchParams(location.search).get('in_reply_to') || ''
     sessionStorage.setItem(
       'x-sim-last',
-      JSON.stringify({
-        handle,
-        id,
-        reply: reply.value,
-        replyTo: new URLSearchParams(location.search).get('in_reply_to') || '',
-      }),
+      JSON.stringify({ handle, id, reply: reply.value, replyTo }),
     )
-    location.assign('/x-sim/' + handle + '/status/' + id)
+    const after = params.get('after') || 'conversation'
+    if (after === 'status') location.assign('/x-sim/' + handle + '/status/' + id)
+    else location.assign('/x-sim/i/status/' + replyTo + (after === 'toast' ? '?toast=1' : ''))
   }
 }
 const copy = document.getElementById('copy')
 if (copy) {
   const last = JSON.parse(sessionStorage.getItem('x-sim-last') || '{}')
   copy.textContent = last.reply || 'Simulated reply'
+}
+const reveal = document.getElementById('reveal')
+if (reveal) {
+  reveal.onclick = () => {
+    document.body.classList.remove('composer')
+    document.querySelector('header .switcher').style.display = ''
+  }
 }
 `
 
@@ -108,15 +159,25 @@ export function serveXSim(url) {
        <p class="muted">Start from a reply in Postdesk. After X blocks a restricted reply, the extension opens this site.</p>`,
     )
   }
+  const conversation = /^\/x-sim\/i\/status\/([1-9]\d{0,19})$/.exec(url.pathname)
+  if (conversation) {
+    return html(
+      'Simulated X conversation',
+      `<div class="banner">Simulated conversation. After Reply, X returns here and may show a toast. Opening this page does not mark the Postdesk draft as posted.</div>
+       <div id="conversation" data-reply-to="${conversation[1]}"></div>`,
+    )
+  }
   if (url.pathname === '/x-sim/intent') {
     const replyTo = url.searchParams.get('in_reply_to') || ''
     const text = url.searchParams.get('text') || ''
     return html(
       'Simulated X reply',
-      `<div class="banner">Simulated composer. Click Reply yourself. Opening this page does not mark the Postdesk draft as posted.</div>
+      `<div class="banner">Simulated composer. The account switcher is hidden here, as it can be on X. Click Reply yourself. Opening this page does not mark the Postdesk draft as posted.</div>
        <p class="muted">Replying to post ${escapeHtml(replyTo)}</p>
        <label>Reply text<textarea id="reply">${escapeHtml(text)}</textarea></label>
-       <p><button type="button" id="send">Reply</button></p>`,
+       <p><button type="button" id="send">Reply</button></p>
+       <p><button type="button" class="secondary" id="reveal">Show account switcher</button></p>`,
+      true,
     )
   }
   const posted = /^\/x-sim\/([A-Za-z0-9_]{1,15})\/status\/([1-9]\d{0,19})$/.exec(url.pathname)
@@ -126,16 +187,17 @@ export function serveXSim(url) {
       `<div class="banner">Simulated publication. The extension can observe this page and mark the Postdesk draft as posted.</div>
        <article data-testid="tweet">
          <strong>@${escapeHtml(posted[1])}</strong>
-         <p id="copy"></p>
-         <p class="muted">https://x.com/${escapeHtml(posted[1])}/status/${escapeHtml(posted[2])}</p>
+         <p id="copy" data-testid="tweetText"></p>
+         <p class="muted"><a href="/x-sim/${escapeHtml(posted[1])}/status/${escapeHtml(posted[2])}">https://x.com/${escapeHtml(posted[1])}/status/${escapeHtml(posted[2])}</a></p>
+         <p class="muted">Replying to ${escapeHtml(url.searchParams.get('in_reply_to') || '')}</p>
        </article>`,
     )
   }
   return null
 }
 
-function html(title, body) {
-  return new Response(page(title, body), {
+function html(title, body, composer = false) {
+  return new Response(page(title, body, composer), {
     headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' },
   })
 }

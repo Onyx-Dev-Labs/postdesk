@@ -76,13 +76,29 @@ try {
     await xpage.locator('#reply').inputValue(),
     'Saturday hours are 11 to 9. The trailer by the river is the one with the blue awning.',
   )
+  await xpage.getByText(/composer may hide the account switcher/).waitFor()
   const still = await page.evaluate(async () => {
     const state = await fetch('/api/state').then((r) => r.json())
     return state.drafts.find((d) => d.title === 'Reply about weekend hours')
   })
   assert.equal(still.status, 'replying')
+  await xpage.evaluate(() => {
+    sessionStorage.setItem('x-sim-account', '@otherpit')
+    document.body.insertAdjacentHTML(
+      'afterbegin',
+      '<button type="button" data-testid="SideNav_AccountSwitcher_Button">@otherpit · Account</button>',
+    )
+    window.dispatchEvent(new Event('x-sim-account'))
+  })
+  await xpage.getByText(/The active account changed/).waitFor()
+  await xpage.evaluate(() => {
+    sessionStorage.setItem('x-sim-account', '@bbqpitmap')
+    document.querySelector('[data-testid="SideNav_AccountSwitcher_Button"]').textContent =
+      '@bbqpitmap · Account'
+    window.dispatchEvent(new Event('x-sim-account'))
+  })
   await xpage.getByRole('button', { name: 'Reply', exact: true }).click()
-  await xpage.waitForURL(origin + '/x-sim/bbqpitmap/status/*', { timeout: 10000 })
+  await xpage.waitForURL(origin + '/x-sim/i/status/42424202*', { timeout: 10000 })
   await page.waitForFunction(() =>
     fetch('/api/state')
       .then((r) => r.json())
@@ -90,7 +106,72 @@ try {
         (state) => state.drafts.find((d) => d.title === 'Reply about weekend hours')?.status === 'posted',
       ),
   )
-  console.log('Passed blocked reply, wrong-account prompt, prefilled composer and observed post')
+  console.log(
+    'Passed blocked reply, hidden switcher, account-change warning, conversation return and detection',
+  )
+
+  const extra = await page.evaluate(async () => {
+    const state = await fetch('/api/state').then((r) => r.json())
+    const accountId = state.accounts.find((a) => a.handle === '@bbqpitmap').id
+    const created = await fetch('/api/create', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-postdesk': 'owner' },
+      body: JSON.stringify({
+        data: {
+          title: 'Existing reply check',
+          targets: [
+            {
+              accountId,
+              replyTo: '42424202',
+              replyPreview: {
+                id: '42424202',
+                handle: '@weekendcook',
+                name: 'Weekend Cook',
+                text: 'Anyone know a good Saturday barbecue spot nearby?',
+              },
+              posts: [
+                {
+                  text: 'Saturday hours are 11 to 9. The trailer by the river is the one with the blue awning.',
+                },
+              ],
+            },
+          ],
+        },
+      }),
+    }).then((r) => r.json())
+    return created
+  })
+  await page.goto(origin + '/x-sim/i/status/42424202?existing=1')
+  await page.goto(origin)
+  await page.getByRole('button', { name: 'Write', exact: true }).click()
+  await page.locator('.snippet').filter({ hasText: 'Existing reply check' }).click()
+  await page.getByRole('button', { name: 'Send as @bbqpitmap', exact: true }).click()
+  const again = context.waitForEvent('page', { timeout: 15000 })
+  await page
+    .locator('dialog[open]')
+    .getByRole('button', { name: 'Send as @bbqpitmap', exact: true })
+    .click()
+  const xpage2 = await again
+  await xpage2.getByText(/Switch to @bbqpitmap/).waitFor()
+  await xpage2.getByTestId('SideNav_AccountSwitcher_Button').click()
+  await xpage2.getByRole('button', { name: /BBQ Pit Map @bbqpitmap/ }).click()
+  await xpage2.waitForURL(origin + '/x-sim/intent*', { timeout: 10000 })
+  await page.waitForTimeout(1500)
+  const untouched = await page.evaluate(async (id) => {
+    const state = await fetch('/api/state').then((r) => r.json())
+    return state.drafts.find((d) => d.id === id)
+  }, extra.id)
+  assert.equal(untouched.status, 'replying')
+  await page.getByLabel('Published reply URL').fill('https://x.com/bbqpitmap/status/777001')
+  await page.getByRole('button', { name: 'Mark posted', exact: true }).click()
+  await page.waitForFunction(
+    (id) =>
+      fetch('/api/state')
+        .then((r) => r.json())
+        .then((state) => state.drafts.find((d) => d.id === id)?.status === 'posted'),
+    extra.id,
+  )
+  console.log('Passed pre-existing reply ignored and manual confirmation')
 } finally {
   await context?.close()
   if (service.exitCode === null && service.signalCode === null) {

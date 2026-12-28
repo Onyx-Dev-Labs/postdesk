@@ -94,7 +94,7 @@ chrome.runtime.onMessage.addListener((message, sender, reply) => {
         version: job.version,
         url: message.url,
       })
-      await chrome.storage.local.remove([pendingKey, 'tabId'])
+      await chrome.storage.local.remove([pendingKey, 'tabId', 'seen:' + job.id])
       return { ok: true, draft }
     }
     if (message?.type === 'refresh') {

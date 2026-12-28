@@ -35,7 +35,7 @@
         "http://127.0.0.1/*",
         "http://localhost/*"
       ],
-      "js": ["x.js"],
+      "js": ["detect.js", "x.js"],
       "css": ["overlay.css"],
       "run_at": "document_idle"
     }

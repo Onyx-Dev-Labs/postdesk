@@ -62,6 +62,7 @@ export function Editor({
   setMobile,
 }) {
   const [menu, setMenu] = useState(false)
+  const [replyUrl, setReplyUrl] = useState('')
   const t = d.targets[tabIndex] || d.targets[0],
     a = acct(state, t.accountId),
     x = a.platform === 'x',
@@ -331,7 +332,28 @@ export function Editor({
             {d.status === 'replying' && (
               <div className="note">
                 X blocked the API reply. Finish it as {a.handle} in the browser. Opening X does not mark
-                this reply as posted. Canceling keeps the draft.
+                this reply as posted. Canceling keeps the draft. If the extension cannot detect the
+                published reply, paste its URL here.
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault()
+                    change('confirm', replyUrl.trim())
+                  }}
+                >
+                  <label>
+                    Published reply URL
+                    <input
+                      required
+                      type="url"
+                      value={replyUrl}
+                      onChange={(e) => setReplyUrl(e.target.value)}
+                      placeholder={'https://x.com/' + a.handle.slice(1) + '/status/…'}
+                    />
+                  </label>
+                  <button className="btn secondary" type="submit">
+                    Mark posted
+                  </button>
+                </form>
               </div>
             )}
             {d.status === 'posted' && (

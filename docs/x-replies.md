@@ -20,9 +20,9 @@ The extension stores a scoped pairing token. It does not read X cookies or sessi
 
 1. If the wrong account is active, switch with X’s account switcher. The reply stays closed until the chosen account is visible.
 2. If the active account cannot be determined, the extension does not open the reply.
-3. When the correct account is active, X opens with the reply text filled in.
-4. Click **Reply** on X yourself. Opening the composer does not mark the draft as posted.
-5. After the reply appears, the extension marks it posted in Postdesk. **Return to draft** keeps the draft if you cancel.
+3. When the correct account is active, Postdesk opens the original post, then X opens with the reply text filled in.
+4. Click **Reply** on X yourself. Opening the composer does not mark the draft as posted. The composer may hide the account switcher. If the active account changes, switch back before posting.
+5. After the reply appears in the conversation, a confirmation toast, or the reply’s own page, the extension marks it posted in Postdesk. Pre-existing posts are ignored. If detection cannot confirm the reply, paste the reply URL in the extension prompt or in Postdesk. **Return to draft** keeps the draft if you cancel.
 
 Without the extension, a blocked API reply falls back to **Reply on X**. That older path still moves the reply to Posted as unverified when the composer opens.
 
@@ -37,6 +37,6 @@ npm run demo
 Open [127.0.0.1:4317](http://127.0.0.1:4317), install the unpacked extension, and reload Postdesk.
 
 - **Thanks for the pit tip** is a mention reply. **Send as @bbqpitmap** simulates a successful API publish.
-- **Reply about weekend hours** is not a mention or quote. The simulated API blocks it. The extension opens the local simulated X site, which starts on `@otherpit`. Switch to `@bbqpitmap`, wait for the prefilled composer, then click **Reply**.
+- **Reply about weekend hours** is not a mention or quote. The simulated API blocks it. The extension opens the local simulated X site, which starts on `@otherpit`. Switch to `@bbqpitmap`, wait for the prefilled composer, then click **Reply**. The simulation returns to the conversation and shows a toast, matching the usual X flow.
 
 The demo never contacts X and never publishes a real post.

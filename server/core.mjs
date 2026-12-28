@@ -735,7 +735,7 @@ export class WorkspaceStore {
       edit: ['failed'],
       resume: ['manual', 'opened', 'replying'],
       opened: ['manual'],
-      confirm: ['manual'],
+      confirm: ['manual', 'replying'],
     }
     check(Object.hasOwn(from, action), 'Unknown action')
     const d = this.current(id, version, from[action])
