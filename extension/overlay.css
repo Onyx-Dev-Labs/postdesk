@@ -1,0 +1,21 @@
+#postdesk-reply-overlay {
+  position: fixed;
+  z-index: 2147483647;
+  right: 16px;
+  bottom: 16px;
+  width: min(360px, calc(100vw - 32px));
+  background: #fff;
+  color: #0f1419;
+  border: 1px solid #cfd9de;
+  border-radius: 16px;
+  box-shadow: 0 12px 40px #0003;
+  padding: 16px;
+  font: 14px/1.45 Inter, system-ui, sans-serif;
+}
+#postdesk-reply-overlay strong {
+  display: block;
+  margin-bottom: 8px;
+}
+#postdesk-reply-overlay p {
+  margin: 0;
+}

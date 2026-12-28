@@ -73,6 +73,7 @@ export function Editor({
   const canAddPost = x && !t.article && t.posts.length < (t.finisher ? 24 : 25)
   const pollAboveMedia = t.poll && t.posts[1]?.mediaIds.length > 0
   const manualReply = browser && t.replyTo && (browserOnly || !canReply(state, t))
+  const apiReply = x && d.targets.length === 1 && !!t.replyTo && a.method !== 'browser'
   const apiProfile =
     browserOnly &&
     state.accounts.find(
@@ -112,11 +113,13 @@ export function Editor({
                 <Lock size={14} />
                 {d.status === 'manual'
                   ? 'Pending'
-                  : d.status === 'opened'
-                    ? 'Unverified'
-                    : d.status === 'posted' && !state.live
-                      ? 'Simulated'
-                      : d.status}
+                  : d.status === 'replying'
+                    ? 'Finish on X'
+                    : d.status === 'opened'
+                      ? 'Unverified'
+                      : d.status === 'posted' && !state.live
+                        ? 'Simulated'
+                        : d.status}
               </>
             )}
           </span>
@@ -137,9 +140,19 @@ export function Editor({
                 )}
               <button
                 className="btn primary"
-                onClick={() => open(browserOnly || manualReply || manualQuote ? 'handoff' : 'review')}
+                onClick={() =>
+                  open(
+                    apiReply
+                      ? 'replySend'
+                      : browserOnly || manualReply || manualQuote
+                        ? 'handoff'
+                        : 'review',
+                  )
+                }
               >
-                {manualQuote ? (
+                {apiReply ? (
+                  <>Send as {a.handle}</>
+                ) : manualQuote ? (
                   'Quote on X'
                 ) : manualReply ? (
                   <>
@@ -164,6 +177,11 @@ export function Editor({
           {d.status === 'opened' && (
             <button className="btn secondary" onClick={() => change('resume')}>
               Move back to drafts
+            </button>
+          )}
+          {d.status === 'replying' && (
+            <button className="btn secondary" onClick={() => change('resume')}>
+              Return to draft
             </button>
           )}
           {d.status === 'scheduled' && !linkedLaunch && (
@@ -197,7 +215,7 @@ export function Editor({
               <>
                 <div className="veil" onClick={() => setMenu(false)} />
                 <div className="pop" onClick={() => setMenu(false)}>
-                  {draft && browser && !browserOnly && !manualReply && !manualQuote && !hasFormats(t) && (
+                  {draft && browser && !browserOnly && !manualQuote && !hasFormats(t) && (
                     <button onClick={() => open('handoff')}>
                       <ExternalLink size={15} /> {t.replyTo ? 'Reply on X' : 'Finish in browser'}
                     </button>
@@ -308,6 +326,12 @@ export function Editor({
               <div className="note">
                 Opened on X · {fmt(d.updatedAt, state.zone)}. Postdesk can’t verify whether you sent this
                 reply. Check X before posting it again.
+              </div>
+            )}
+            {d.status === 'replying' && (
+              <div className="note">
+                X blocked the API reply. Finish it as {a.handle} in the browser. Opening X does not mark
+                this reply as posted. Canceling keeps the draft.
               </div>
             )}
             {d.status === 'posted' && (

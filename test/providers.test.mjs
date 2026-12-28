@@ -451,6 +451,29 @@ test('Ambiguous final writes are never retried or reported as definite failures'
   }
 })
 
+test('X reply restriction is a definite refusal and other 403 bodies stay generic', async () => {
+  const restricted = mock([
+    Response.json(
+      {
+        title: 'Forbidden',
+        detail: 'You can only reply to or quote posts where you are mentioned or are the author.',
+        type: 'https://api.x.com/2/problems/not-authorized-for-resource',
+        status: 403,
+      },
+      { status: 403 },
+    ),
+  ])
+  await assert.rejects(
+    restricted.publish({ ...x, replyTo: '99', text: 'Hello' }),
+    (e) => e.replyRestricted === true && e.uncertain === false && !e.message.includes('PRIVATE'),
+  )
+  const other = mock([Response.json({ detail: 'PRIVATE account restriction' }, { status: 403 })])
+  await assert.rejects(
+    other.publish({ ...x, replyTo: '99', text: 'Hello' }),
+    (e) => !e.replyRestricted && e.uncertain === false && !e.message.includes('PRIVATE'),
+  )
+})
+
 test('Provider refusals and upload errors stay sanitized and distinct from ambiguous writes', async () => {
   for (const status of [400, 401, 402, 403, 429]) {
     const api = mock([new Response('PRIVATE', { status })])

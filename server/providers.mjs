@@ -23,6 +23,18 @@ function validate(condition, message) {
 
 // No raw provider errors, access tokens, signed upload URLs or response bodies
 // leave this module. Only a final create request can put delivery in doubt.
+export function replyRestricted(payload) {
+  const detail = [
+    payload?.detail,
+    payload?.title,
+    payload?.errors?.[0]?.message,
+    payload?.errors?.[0]?.detail,
+  ]
+    .filter((value) => typeof value === 'string')
+    .join(' ')
+  return /mentioned or are the author/i.test(detail)
+}
+
 function failure(action, uncertain, status) {
   const suffix = status ? ' (HTTP ' + status + ')' : ''
   const guidance = uncertain
@@ -156,8 +168,20 @@ export function createProviders({
     }
     if (!response.ok) {
       const status = response.status
-      await response.body?.cancel().catch(() => {})
-      throw failure(action, final && (status < 400 || status === 408 || status >= 500), status)
+      let restricted = false
+      if (final && status === 403) {
+        try {
+          restricted = replyRestricted(await response.json())
+        } catch {
+          restricted = false
+        }
+      } else await response.body?.cancel().catch(() => {})
+      const error = failure(action, final && (status < 400 || status === 408 || status >= 500), status)
+      if (restricted) {
+        error.replyRestricted = true
+        error.message = 'X blocked this reply because of its reply restriction.'
+      }
+      throw error
     }
     if (allowEmpty && response.status === 204) return
     if (!json) {

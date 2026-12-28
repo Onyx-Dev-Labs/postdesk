@@ -245,6 +245,8 @@ export function Sidebar({
                     </span>
                   ) : d.status === 'manual' ? (
                     <span className="blue">Confirm post</span>
+                  ) : d.status === 'replying' ? (
+                    <span className="blue">Finish on X</span>
                   ) : d.status === 'opened' ? (
                     <span>Unverified</span>
                   ) : d.error ? (

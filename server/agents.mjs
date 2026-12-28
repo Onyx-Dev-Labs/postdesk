@@ -86,6 +86,7 @@ export const statuses = z.enum([
   'waiting',
   'manual',
   'opened',
+  'replying',
   'sending',
   'posted',
   'failed',

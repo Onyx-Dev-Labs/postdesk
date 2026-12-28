@@ -2,6 +2,10 @@
 
 [Releases](https://github.com/Onyx-Dev-Labs/postdesk/releases) · [Upgrade instructions](docs/upgrade.md) · [Roadmap](docs/roadmap.md)
 
+## Unreleased
+
+- Added owner-approved X reply sending through the selected account’s saved connection, with a Chrome extension fallback when X blocks the reply.
+
 ## [v0.4.0-beta.2](https://github.com/Onyx-Dev-Labs/postdesk/releases/tag/v0.4.0-beta.2) · 2026-12-27
 
 - Updated project links and the Cloudflare deploy button for the move to Onyx Dev Labs.
