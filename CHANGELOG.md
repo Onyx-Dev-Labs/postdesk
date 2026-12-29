@@ -2,6 +2,10 @@
 
 [Releases](https://github.com/Onyx-Dev-Labs/postdesk/releases) · [Upgrade instructions](docs/upgrade.md) · [Roadmap](docs/roadmap.md)
 
+## Unreleased
+
+- Optional Cloudflare Access owner sessions: a verified Access JWT for a configured owner email can open the workspace without a second password prompt. Password login stays available. Writer `/v2` authentication is unchanged.
+
 ## [v0.4.0-beta.2](https://github.com/Onyx-Dev-Labs/postdesk/releases/tag/v0.4.0-beta.2) · 2026-12-27
 
 - Updated project links and the Cloudflare deploy button for the move to Onyx Dev Labs.

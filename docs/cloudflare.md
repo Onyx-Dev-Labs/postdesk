@@ -117,6 +117,22 @@ For an existing installation, inspect **My Profile → API Tokens** and the Work
 5. **A private GitHub repository does not restrict visits to the Worker.** The first HTTPS workers.dev hostname is pinned on first use. Without a custom domain, protect that hostname using Cloudflare Access. On a custom domain, bind the hostname to the Worker, set `PUBLIC_ORIGIN` to its exact HTTPS origin without a trailing slash, and turn off workers.dev and preview URLs. Keep custom bindings and variables consistent on subsequent deploys. The Worker rejects other origins once configured.
 6. Before adding real data, [configure Cloudflare Access](https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/self-hosted-public-app/) for the entire hostname, limited to the owner with MFA at the identity provider. Protect `/v2/*` separately with a Service Auth policy for authorized writers. Require both the Access service token and the Postdesk bearer token. Verify an unauthenticated request is denied and a writer cannot reach owner routes. Keep OAuth callbacks on the owner's protected hostname. Never bypass Access for the agent API.
 
+### Optional Access owner session
+
+By default the owner still signs in to Postdesk with `OWNER_PASSWORD` after Cloudflare Access. To land in the workspace after the Access sign-in, set these Worker variables together. Leave them unset on local Node and on Workers that are not behind Access.
+
+| Variable                 | Purpose                                                                                |
+| ------------------------ | -------------------------------------------------------------------------------------- |
+| `CF_ACCESS_TEAM_DOMAIN`  | Access team host, for example `your-team.cloudflareaccess.com`.                        |
+| `CF_ACCESS_AUD`          | Application Audience (AUD) tag of the **owner** Access app, not the `/v2/*` agent app. |
+| `CF_ACCESS_OWNER_EMAILS` | Comma-separated owner emails allowed to open the workspace.                            |
+
+Postdesk then reads `Cf-Access-Jwt-Assertion`, or the `CF_Authorization` cookie if that header is absent, and [verifies the JWT](https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/authorization-cookie/validating-json/) against the team's JWKS certificates. Signature, issuer, audience and expiry must match, and the email must be on the owner list. A service-token identity never becomes the owner. The owner password remains available as a fallback. Incomplete Access settings fail closed.
+
+Use an identity provider such as Google or GitHub, with MFA, rather than a one-time PIN for daily owner sign-in. Set the Access application and policy session duration longer than the default 24 hours if you want fewer Access prompts; Postdesk owner sessions still last 12 hours and refresh automatically while a valid Access JWT is present. **Sign out** clears the Postdesk session and sends the browser to `/cdn-cgi/access/logout` so Access does not immediately sign you back in.
+
+Keep `OWNER_PASSWORD` even after enabling this path. Writer `/v2` authentication is unchanged.
+
 ## Connect and test
 
 Sign in and add profiles under **Accounts**. Register the exact OAuth callback shown for each provider, including `/oauth/x/callback` or `/oauth/linkedin/callback`. Configure X in Workspace settings or use the `X_CLIENT_ID` and `X_CLIENT_SECRET` Worker secrets. For LinkedIn use **Workspace settings → LinkedIn setup** or configure `LINKEDIN_CLIENT_ID` and `LINKEDIN_CLIENT_SECRET` as Worker secrets. See [provider setup](providers.md). Use `WORKSPACE_TIMEZONE` to change the default America/Chicago calendar. Reply and quote flags default off.

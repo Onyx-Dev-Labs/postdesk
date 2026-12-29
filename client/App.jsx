@@ -321,8 +321,8 @@ function App() {
             <h2>{setup ? 'Set up Postdesk' : 'Sign in to Postdesk'}</h2>
             {!setup && location.protocol === 'https:' && (
               <p>
-                On Cloudflare, use the owner password you set when deploying Postdesk. Cloudflare Access
-                is a separate sign-in.
+                On Cloudflare, Access can open this workspace after you sign in there. You can also use
+                the owner password from deployment.
               </p>
             )}
             {setup && (

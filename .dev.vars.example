@@ -2,3 +2,8 @@
 OWNER_PASSWORD=
 # Standard base64 of 32 random bytes. Back up separately before first use.
 WORKSPACE_KEY=
+# Optional. Set all three together to open the owner session from a verified
+# Cloudflare Access JWT. Use the owner application's AUD tag, not the /v2 AUD.
+# CF_ACCESS_TEAM_DOMAIN=your-team.cloudflareaccess.com
+# CF_ACCESS_AUD=
+# CF_ACCESS_OWNER_EMAILS=owner@example.com

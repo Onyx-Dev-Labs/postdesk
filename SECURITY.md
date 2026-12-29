@@ -6,7 +6,7 @@ Postdesk is designed for a single owner on a trusted host. Keep the service priv
 
 Follow the [Cloudflare guide](docs/cloudflare.md). Protect the canonical hostname with Access, disable alternate hostnames and keep the R2 bucket private. Use one deployment per owner. Keep provider settings, migration keys, the workspace key and owner password out of build variables, Git, screenshots and logs. Grant deployment rights only to trusted maintainers. Anyone able to change production Worker code can access its secrets. Disable preview deployments and review changes before deploying them to the workspace.
 
-Cloudflare requires an owner password secret from the start. It stores session identifiers as digests and shows each new writer token once. On sign-out the session is removed. Restarting the Worker preserves valid sessions. Change the owner password to invalidate existing sessions. The Node server instructions below apply to local installations.
+Cloudflare requires an owner password secret from the start. It stores session identifiers as digests and shows each new writer token once. On sign-out the session is removed. Restarting the Worker preserves valid sessions. Change the owner password to invalidate existing sessions. When Access owner-session variables are set, the Worker also accepts a fully verified Cloudflare Access JWT for a configured owner email and never treats a service token as the owner. The Node server instructions below apply to local installations.
 
 ## Report a vulnerability
 

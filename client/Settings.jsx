@@ -156,8 +156,9 @@ export function GeneralSettings({ state, open, busy, run }) {
           disabled={busy}
           onClick={() =>
             run(async () => {
-              await api('/api/logout', {})
-              location.reload()
+              const result = await api('/api/logout', {})
+              if (result.logout) location.assign(result.logout)
+              else location.reload()
             })
           }
         >
