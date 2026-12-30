@@ -11,10 +11,16 @@ If X refuses the reply with the self-serve restriction, Postdesk can hand the sa
 1. Build Postdesk, then download `postdesk-x-reply.zip` from **Workspace settings → General**, or use the zip from this change’s artifacts.
 2. Unzip it and open `chrome://extensions`.
 3. Enable **Developer mode**, choose **Load unpacked**, and select the unzipped folder.
-4. Open Postdesk in the same browser. Pairing happens automatically on localhost, a self-hosted workspace, and `https://app.postdesk.fyi`.
-5. For another HTTPS origin, open the extension popup on that Postdesk tab and choose **Pair this Postdesk tab**.
+4. Open Postdesk in the same browser. Pairing happens automatically on localhost and `https://app.postdesk.fyi`.
+5. For another self-hosted origin, open the extension popup on that Postdesk tab and choose **Pair this Postdesk tab**. Approve the origin permission, then reload the tab. The extension remembers that origin for later visits.
 
-The extension stores a scoped pairing token. It does not read X cookies or session tokens. It can read the visible active account, open an official prefilled reply intent, and observe a published reply. It does not switch accounts, click X controls, or submit the reply. If `https://app.postdesk.fyi` is behind Cloudflare Access, keep a signed-in Postdesk tab open so the extension can reuse that browser session for its own API calls.
+The extension stores a scoped pairing token. It does not read X cookies or session tokens. It can read the visible active account, open an official prefilled reply intent, and observe a published reply. It does not switch accounts, click X controls, or submit the reply.
+
+On `https://app.postdesk.fyi`, Cloudflare Access must already have a signed-in owner session in that browser. Pairing uses the Postdesk owner session created after Access sign-in. If a direct extension request is redirected to the Access login page, the extension retries through the open Postdesk tab so the Access cookie is sent. Keep that tab open while finishing a blocked reply.
+
+## Rollback
+
+This change adds an `extensionTokens` table and a `replying` draft status. Returning the Worker to `074a6ee` leaves posted replies and ordinary drafts intact. A reply still in `replying` cannot be finished or returned to drafts on that older version. Return those drafts, or redeploy this version, before rolling back.
 
 ## Finish a blocked reply
 

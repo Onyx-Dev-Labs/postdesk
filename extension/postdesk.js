@@ -19,8 +19,9 @@ chrome.runtime.onMessage.addListener((message, _sender, reply) => {
     body: message.body ? JSON.stringify(message.body) : undefined,
   })
     .then(async (response) => {
-      const result = await response.json().catch(() => ({}))
-      reply(response.ok ? { result } : { error: result.error || 'Postdesk request failed' })
+      const type = response.headers.get('content-type') || ''
+      const result = type.includes('application/json') ? await response.json().catch(() => null) : null
+      reply(response.ok && result ? { result } : { error: result?.error || 'Postdesk request failed' })
     })
     .catch((error) => reply({ error: error.message }))
   return true

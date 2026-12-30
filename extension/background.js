@@ -26,6 +26,12 @@ function homeUrl(job) {
   return job.demo ? new URL('/x-sim', job.origin).href : 'https://x.com/home'
 }
 
+async function readJson(response) {
+  const type = response.headers.get('content-type') || ''
+  if (!type.includes('application/json')) return null
+  return response.json().catch(() => null)
+}
+
 async function api(path, body) {
   const auth = await pair()
   if (!auth) throw new Error('Pair the extension with Postdesk first.')
@@ -35,12 +41,19 @@ async function api(path, body) {
     const response = await fetch(auth.origin + path, {
       method: body ? 'POST' : 'GET',
       headers,
+      credentials: 'include',
+      redirect: 'manual',
       body: body ? JSON.stringify(body) : undefined,
     })
-    const result = await response.json().catch(() => ({}))
-    if (response.ok) return result
-    if (response.status !== 401 && response.status !== 403)
-      throw new Error(result.error || 'Postdesk request failed')
+    const result = await readJson(response)
+    if (response.ok && result) return result
+    if (
+      response.status !== 401 &&
+      response.status !== 403 &&
+      response.type !== 'opaqueredirect' &&
+      response.status !== 0
+    )
+      throw new Error(result?.error || 'Postdesk request failed')
   } catch (error) {
     if (
       error.message &&
@@ -50,7 +63,7 @@ async function api(path, body) {
       throw error
   }
   const tabs = await chrome.tabs.query({ url: auth.origin + '/*' })
-  if (!tabs[0]?.id) throw new Error('Open the paired Postdesk tab to finish this reply.')
+  if (!tabs[0]?.id) throw new Error('Open the signed-in Postdesk tab to finish this reply.')
   const proxied = await chrome.tabs.sendMessage(tabs[0].id, {
     type: 'proxy',
     path,
@@ -58,6 +71,7 @@ async function api(path, body) {
     token: auth.token,
   })
   if (proxied?.error) throw new Error(proxied.error)
+  if (!proxied?.result) throw new Error('Postdesk request failed')
   return proxied.result
 }
 
