@@ -1039,6 +1039,28 @@ test('workerd opens the owner workspace from a verified Access JWT', async (t) =
   assert.equal(opened.status, 200)
   const cookie = opened.headers.get('set-cookie')
   assert.match(cookie, /pd_session=/)
+  const paired = await dispatch(origin + '/api/extension/pair', {
+    method: 'POST',
+    headers: {
+      host: new URL(origin).host,
+      origin,
+      cookie: cookie.split(';')[0],
+      'x-postdesk': 'owner',
+      'content-type': 'application/json',
+    },
+    body: '{}',
+  })
+  assert.equal(paired.status, 200)
+  const extensionToken = (await paired.json()).token
+  const pending = await dispatch(origin + '/api/extension/pending', {
+    headers: { host: new URL(origin).host, authorization: 'Bearer ' + extensionToken },
+  })
+  assert.equal(pending.status, 200)
+  assert.equal((await pending.json()).pending, null)
+  const unpaired = await dispatch(origin + '/api/extension/pending', {
+    headers: { host: new URL(origin).host, 'cf-access-jwt-assertion': token },
+  })
+  assert.equal(unpaired.status, 401)
   const denied = await dispatch(origin + '/api/state', {
     headers: { host: new URL(origin).host, 'cf-access-jwt-assertion': token.slice(0, -4) + 'dead' },
   })

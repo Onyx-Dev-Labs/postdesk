@@ -94,6 +94,7 @@ export class WorkspaceStore {
     const fresh = !this.get("SELECT 1 FROM sqlite_master WHERE type='table' AND name='config'")
     this.db.exec(`
    CREATE TABLE IF NOT EXISTS replyChecks(account INTEGER,post TEXT,expires INTEGER,eligible INTEGER,preview BLOB,PRIMARY KEY(account,post));
+   CREATE TABLE IF NOT EXISTS extensionTokens(digest TEXT PRIMARY KEY,createdAt TEXT NOT NULL);
    CREATE TABLE IF NOT EXISTS config(name TEXT PRIMARY KEY,value TEXT NOT NULL);
    CREATE TABLE IF NOT EXISTS accounts(id INTEGER PRIMARY KEY,platform TEXT,remote TEXT,name TEXT,handle TEXT,secret BLOB,slots TEXT DEFAULT '["09:00","15:00"]',UNIQUE(platform,remote));
    CREATE TABLE IF NOT EXISTS accountPhotos(account INTEGER PRIMARY KEY REFERENCES accounts(id),revision TEXT NOT NULL,bytes BLOB NOT NULL);
@@ -732,9 +733,9 @@ export class WorkspaceStore {
       trash: ['draft', 'archived'],
       restore: ['archived', 'trashed'],
       edit: ['failed'],
-      resume: ['manual', 'opened'],
+      resume: ['manual', 'opened', 'replying'],
       opened: ['manual'],
-      confirm: ['manual'],
+      confirm: ['manual', 'replying'],
     }
     check(Object.hasOwn(from, action), 'Unknown action')
     const d = this.current(id, version, from[action])

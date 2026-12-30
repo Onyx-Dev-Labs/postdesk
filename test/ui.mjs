@@ -195,7 +195,7 @@ try {
   assert.equal(posted.status, 'posted')
   assert.deepEqual(
     posted.receipts.map((r) => r.accountId),
-    [5, 5, 4],
+    [6, 6, 4],
   )
   console.log(
     'Passed desktop, calendar, profile creation, thread, images, cross-post, schedule, cancel and simulated delivery',
@@ -241,7 +241,7 @@ try {
     const sets = await client.callTool({ name: 'list_social_sets', arguments: {} })
     assert.equal(JSON.parse(sets.content[0].text).count, 1)
     const input = {
-      social_set_id: 5,
+      social_set_id: 6,
       idempotency_key: 'create-1',
       draft_title: 'From MCP',
       platforms: { x: { posts: [{ text: 'Draft via stdio' }] } },

@@ -27,6 +27,7 @@ export const tabOf = (d) =>
   ({
     draft: 'Drafts',
     manual: 'Drafts',
+    replying: 'Drafts',
     opened: 'Posted',
     archived: 'Archive',
     trashed: 'Trash',

@@ -33,6 +33,7 @@ jobs:
           ffprobe -version
           google-chrome --version
           echo "CHROME_PATH=$(command -v google-chrome)" >> "$GITHUB_ENV"
+          npx playwright-core install chromium
       - run: npm ci --no-audit --no-fund
       - run: npm run build
       - run: npm test

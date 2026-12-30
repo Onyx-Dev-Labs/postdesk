@@ -4,6 +4,7 @@
 
 ## Unreleased
 
+- Added owner-approved X reply sending through the selected account’s saved connection, with a Chrome extension fallback when X blocks the reply.
 - Optional Cloudflare Access owner sessions: a verified Access JWT for a configured owner email can open the workspace without a second password prompt. Password login stays available. Writer `/v2` authentication is unchanged.
 
 ## [v0.4.0-beta.2](https://github.com/Onyx-Dev-Labs/postdesk/releases/tag/v0.4.0-beta.2) · 2026-12-27

@@ -43,7 +43,8 @@ export async function seed(store) {
   const x = connect('x', 'Paperplane', '@paperplane'),
     y = connect('x', 'Sundial', '@sundial'),
     z = connect('x', 'Maya Chen', '@mayac'),
-    li = connect('linkedin', 'Maya Chen', 'Maya Chen')
+    li = connect('linkedin', 'Maya Chen', 'Maya Chen'),
+    pit = connect('x', 'BBQ Pit Map', '@bbqpitmap')
   const post = (accountId, ...texts) => ({
     accountId,
     posts: texts.map((text) => ({ text, mediaIds: [] })),
@@ -115,6 +116,33 @@ export async function seed(store) {
     {
       ...post(x, 'Yes, you can share a read-only copy with everyone on your trip.'),
       replyTo: '1234567890',
+    },
+  ])
+  add('Thanks for the pit tip', 'You', 12, [
+    {
+      ...post(pit, 'Glad the map helped. The oak pit behind the station is open until 9.'),
+      replyTo: '42424201',
+      replyPreview: {
+        id: '42424201',
+        handle: '@hungryguest',
+        name: 'Hungry Guest',
+        text: 'Thanks @bbqpitmap — which pit is still serving tonight?',
+      },
+    },
+  ])
+  add('Reply about weekend hours', 'You', 8, [
+    {
+      ...post(
+        pit,
+        'Saturday hours are 11 to 9. The trailer by the river is the one with the blue awning.',
+      ),
+      replyTo: '42424202',
+      replyPreview: {
+        id: '42424202',
+        handle: '@weekendcook',
+        name: 'Weekend Cook',
+        text: 'Anyone know a good Saturday barbecue spot nearby?',
+      },
     },
   ])
   add('Friday build notes', 'You', 2900, [

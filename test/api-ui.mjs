@@ -553,7 +553,7 @@ try {
   assert.equal(await original.locator('img').count(), 0)
   assert.equal(await page.getByRole('button', { name: 'Schedule', exact: true }).count(), 0)
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.getByRole('button', { name: 'Reply on X', exact: true }).waitFor()
+  await page.getByRole('button', { name: 'Send as @south_test', exact: true }).waitFor()
   assert.ok(await original.evaluate((el) => el.scrollWidth <= el.clientWidth + 1))
   console.log('Passed public reply fallback, retry and mobile layout for an API account')
   await click('Hide sidebar')
@@ -572,7 +572,7 @@ try {
   assert.equal(checks, 1)
   assert.ok(await original.evaluate((el) => el.scrollWidth <= el.clientWidth + 1))
   await page.setViewportSize({ width: 1320, height: 920 })
-  await button('Review & publish').waitFor()
+  await button('Send as @south_test').waitFor()
   assert.equal(await button('Schedule').count(), 1)
   assert.equal((await original.boundingBox()).width, 568)
   await click('Edit link')
@@ -580,7 +580,7 @@ try {
   await dialog.getByLabel('Original post URL').fill('https://x.com/another/status/9999')
   await page.route(origin + '/api/reply-preview', (r) => r.fulfill({ json: { preview: null } }))
   await click('Save options')
-  await button('Reply on X').waitFor()
+  await button('Send as @south_test').waitFor()
   assert.equal(await original.locator('img').count(), 0)
   assert.equal(
     await original.locator('.originalMeta').getAttribute('href'),

@@ -73,6 +73,7 @@ function restore(store, manifest) {
               'draft',
               'manual',
               'opened',
+              'replying',
               'posted',
               'failed',
               'uncertain',
