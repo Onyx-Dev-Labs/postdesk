@@ -4,7 +4,7 @@ import { review } from '../server/review.mjs'
 import { migrate } from '../scripts/cloud-migrate.mjs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { randomBytes } from 'node:crypto'
+import { createSign, generateKeyPairSync, randomBytes } from 'node:crypto'
 import { join } from 'node:path'
 import { fixture, origin, random } from './workerd-fixture.mjs'
 
@@ -995,4 +995,63 @@ test('website report requires an owner session and an explicit service binding',
   await request('/api/logout', {})
   await request(path, null, 401)
   assert.equal(calls.length, 1)
+})
+
+test('workerd opens the owner workspace from a verified Access JWT', async (t) => {
+  const pair = generateKeyPairSync('rsa', { modulusLength: 2048 })
+  const jwk = pair.publicKey.export({ format: 'jwk' })
+  jwk.kid = 'owner-key'
+  jwk.alg = 'RS256'
+  jwk.use = 'sig'
+  const team = 'proud-sun-ce80.cloudflareaccess.com'
+  const aud = '4b59a40cae376ac0d50605c58a4611647b5f7f824b6aeb8c3a8805e016722ae6'
+  const email = 'owner@example.com'
+  const { start, dispatch, bindings } = fixture(t, async (req) => {
+    if (new URL(req.url).href === 'https://' + team + '/cdn-cgi/access/certs')
+      return Response.json({ keys: [jwk] })
+    return new Response(null, { status: 403 })
+  })
+  await start({
+    CF_ACCESS_TEAM_DOMAIN: team,
+    CF_ACCESS_AUD: aud,
+    CF_ACCESS_OWNER_EMAILS: email,
+  })
+  const now = Math.floor(Date.now() / 1000)
+  const header = Buffer.from(JSON.stringify({ alg: 'RS256', kid: 'owner-key', typ: 'JWT' })).toString(
+    'base64url',
+  )
+  const payload = Buffer.from(
+    JSON.stringify({
+      aud: [aud],
+      iss: 'https://' + team,
+      email,
+      sub: 'owner-sub',
+      iat: now,
+      exp: now + 3600,
+    }),
+  ).toString('base64url')
+  const signer = createSign('RSA-SHA256')
+  signer.update(header + '.' + payload)
+  const token = header + '.' + payload + '.' + signer.sign(pair.privateKey).toString('base64url')
+  const opened = await dispatch(origin + '/api/state', {
+    headers: { host: new URL(origin).host, 'cf-access-jwt-assertion': token },
+  })
+  assert.equal(opened.status, 200)
+  const cookie = opened.headers.get('set-cookie')
+  assert.match(cookie, /pd_session=/)
+  const denied = await dispatch(origin + '/api/state', {
+    headers: { host: new URL(origin).host, 'cf-access-jwt-assertion': token.slice(0, -4) + 'dead' },
+  })
+  assert.equal(denied.status, 401)
+  const password = await dispatch(origin + '/api/login', {
+    method: 'POST',
+    headers: {
+      host: new URL(origin).host,
+      origin,
+      'x-postdesk': 'owner',
+      'content-type': 'application/json',
+    },
+    body: JSON.stringify({ password: bindings.OWNER_PASSWORD }),
+  })
+  assert.equal(password.status, 200)
 })

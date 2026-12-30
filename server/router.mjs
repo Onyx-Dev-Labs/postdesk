@@ -48,6 +48,7 @@ export function createRouter({
   serveMedia,
   serveAsset,
   immediate = true,
+  access,
 }) {
   const websiteAnalytics = !!store.live && typeof env?.WEBSITE_REPORTS?.fetch === 'function'
   const publicReply = publicReplies()
@@ -126,8 +127,8 @@ export function createRouter({
     }
     const external = path.startsWith('/v2/')
     const auth = req.headers.authorization
-    const session = sessionId((req.headers.cookie || '').match(/(?:^|; *)pd_session=([\w-]+)/)?.[1])
-    const loggedIn = !live || sessions.get(session) > Date.now()
+    let session = sessionId((req.headers.cookie || '').match(/(?:^|; *)pd_session=([\w-]+)/)?.[1])
+    let loggedIn = !live || sessions.get(session) > Date.now()
     let agent
     if (external) {
       check(auth?.startsWith('Bearer '), 'Agent token required', 401)
@@ -154,6 +155,19 @@ export function createRouter({
           'Owner action required',
           403,
         )
+      if (live && !loggedIn && access && (await access.verify(req.headers))) {
+        const key = random()
+        session = sessionId(key)
+        sessions.set(session, Date.now() + 12 * 3600000)
+        loggedIn = true
+        headers.set(
+          'Set-Cookie',
+          'pd_session=' +
+            key +
+            '; Path=/; HttpOnly; SameSite=Lax; Max-Age=43200' +
+            (secure ? '; Secure' : ''),
+        )
+      }
       if (!['/api/login', '/api/setup'].includes(path)) check(loggedIn, 'Sign in to your workspace', 401)
     }
     function recheck() {
@@ -327,7 +341,7 @@ export function createRouter({
     if (path === '/api/logout' && !read) {
       sessions.delete(session)
       headers.set('Set-Cookie', 'pd_session=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax')
-      return send({ ok: true })
+      return send(access ? { ok: true, logout: '/cdn-cgi/access/logout' } : { ok: true })
     }
     if (read && path === '/oauth/linkedin-page/callback') {
       const connected = await pages.finish(url, session, recheck)
