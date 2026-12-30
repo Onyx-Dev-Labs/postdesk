@@ -2,6 +2,7 @@ import { Buffer } from 'node:buffer'
 import { timingSafeEqual } from 'node:crypto'
 import { check, digest, random } from '../server/core.mjs'
 import { createRouter } from '../server/router.mjs'
+import { accessConfig, ownerFromAccess } from './access.mjs'
 
 // Cloud deployments never offer first-visitor setup. A rotated password
 // invalidates existing sessions, including those surviving object eviction.
@@ -11,6 +12,7 @@ export function createCloudApp({ store, env, origin, ...options }) {
   check(typeof password === 'string' && password.trim().length >= 20, 'Configure OWNER_PASSWORD.')
   const url = new URL(origin)
   check(url.origin === origin && url.protocol === 'https:', 'Configure an HTTPS origin.')
+  const access = accessConfig(env)
   const revision = digest(password)
   const {
     route,
@@ -33,6 +35,9 @@ export function createCloudApp({ store, env, origin, ...options }) {
       required: () => false,
       revision,
       verify: (value) => timingSafeEqual(Buffer.from(digest(value)), Buffer.from(revision)),
+    },
+    access: access && {
+      verify: (headers) => ownerFromAccess(headers, access),
     },
     saveGrant({ name, accountIds }) {
       const token = random()
