@@ -150,12 +150,6 @@ export function GeneralSettings({ state, open, busy, run }) {
           </button>
         ))}
       </div>
-      <h3>X reply extension</h3>
-      <p>
-        Install the Chrome extension once, then open this workspace to pair it.{' '}
-        <a href="/postdesk-x-reply.zip">Download extension zip</a>
-        {state.extensionPaired ? ' · Paired' : ''}
-      </p>
       {state.live ? (
         <button
           className="btn secondary"

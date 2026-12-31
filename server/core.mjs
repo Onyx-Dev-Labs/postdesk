@@ -770,13 +770,29 @@ export class WorkspaceStore {
     }
     if (action === 'confirm') {
       const account = this.account(d.targets[0].accountId)
-      const permalink =
-        typeof at === 'string' &&
-        at
-          .trim()
-          .match(
-            /^https:\/\/(?:www\.)?x\.com\/([A-Za-z0-9_]{1,15})\/status\/([1-9]\d{0,19})\/?(?:[?#][^\s]*)?$/i,
-          )
+      const raw = typeof at === 'string' ? at.trim() : ''
+      if (d.status === 'replying' && !raw) {
+        const timestamp = now()
+        const receipt = {
+          method: 'browser',
+          accountId: account.id,
+          index: 0,
+          id: 'owner-' + id + '-' + Date.parse(timestamp),
+          url: '',
+          at: timestamp,
+        }
+        this.run(
+          "UPDATE drafts SET status='posted',postedAt=?,updatedAt=?,receipts=?,version=version+1 WHERE id=?",
+          timestamp,
+          timestamp,
+          JSON.stringify([receipt]),
+          id,
+        )
+        return this.event(this.draft(id), 'owner confirmed reply posted')
+      }
+      const permalink = raw.match(
+        /^https:\/\/(?:www\.)?x\.com\/([A-Za-z0-9_]{1,15})\/status\/([1-9]\d{0,19})\/?(?:[?#][^\s]*)?$/i,
+      )
       check(
         permalink && '@' + permalink[1].toLowerCase() === account.handle.toLowerCase(),
         'Paste the X post URL for ' + account.handle + '.',
