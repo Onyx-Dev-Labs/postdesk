@@ -44,6 +44,7 @@ import {
   Reference,
   fmt,
 } from './kit'
+import { intent } from './Handoff'
 
 export function Editor({
   state,
@@ -178,11 +179,6 @@ export function Editor({
           {d.status === 'opened' && (
             <button className="btn secondary" onClick={() => change('resume')}>
               Move back to drafts
-            </button>
-          )}
-          {d.status === 'replying' && (
-            <button className="btn secondary" onClick={() => change('resume')}>
-              Return to draft
             </button>
           )}
           {d.status === 'scheduled' && !linkedLaunch && (
@@ -330,30 +326,38 @@ export function Editor({
               </div>
             )}
             {d.status === 'replying' && (
-              <div className="note">
-                X blocked the API reply. Finish it as {a.handle} in the browser. Opening X does not mark
-                this reply as posted. Canceling keeps the draft. If the extension cannot detect the
-                published reply, paste its URL here.
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault()
-                    change('confirm', replyUrl.trim())
-                  }}
+              <div className="note replyfinish">
+                <p>
+                  X will post as whichever account you're signed into on X. Make sure it's {a.handle}.
+                </p>
+                <button
+                  className="btn secondary"
+                  type="button"
+                  onClick={() => window.open(intent(t), '_blank', 'noopener')}
                 >
-                  <label>
-                    Published reply URL
-                    <input
-                      required
-                      type="url"
-                      value={replyUrl}
-                      onChange={(e) => setReplyUrl(e.target.value)}
-                      placeholder={'https://x.com/' + a.handle.slice(1) + '/status/…'}
-                    />
-                  </label>
-                  <button className="btn secondary" type="submit">
-                    Mark posted
+                  Open X
+                </button>
+                <label>
+                  Reply URL (optional)
+                  <input
+                    type="url"
+                    value={replyUrl}
+                    onChange={(e) => setReplyUrl(e.target.value)}
+                    placeholder={'https://x.com/' + a.handle.slice(1) + '/status/…'}
+                  />
+                </label>
+                <div className="replyfinishActions">
+                  <button
+                    className="btn primary"
+                    type="button"
+                    onClick={() => change('confirm', replyUrl.trim())}
+                  >
+                    It posted
                   </button>
-                </form>
+                  <button className="btn secondary" type="button" onClick={() => change('resume')}>
+                    It didn't post
+                  </button>
+                </div>
               </div>
             )}
             {d.status === 'posted' && (

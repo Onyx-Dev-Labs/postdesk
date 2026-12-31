@@ -7,9 +7,9 @@
     "node": ">=22.19.0"
   },
   "scripts": {
-    "build": "vite build && node scripts/build-skill.mjs && node scripts/build-extension.mjs",
+    "build": "vite build && node scripts/build-skill.mjs",
     "start": "node --env-file-if-exists=.env server/main.mjs",
-    "test": "node --test test/*.test.mjs && node test/reply-detect.mjs",
+    "test": "node --test test/*.test.mjs",
     "test:ui": "node test/ui.mjs && node test/handoff.mjs && node test/api-ui.mjs && node test/calendar-ui.mjs && node test/formats-ui.mjs && node test/linkedin-ui.mjs && node test/setup-ui.mjs && node test/reply-ui.mjs",
     "mcp": "node server/mcp.mjs",
     "build:demo": "node demo/build.mjs",

@@ -73,7 +73,7 @@ Open an agent's reply draft, or choose **Reply, quote or add disclosures → Rep
 
 If the operator has [enabled paid checks](docs/providers.md#reply-previews), select **Check reply** and confirm the X credit use. A checked post can show profile photos and media. Use **Review & publish** for an eligible mention or quote, or schedule at least five minutes before the 24-hour check expires. X can still decline delivery.
 
-For a single X API reply, choose **Send as @handle**. Postdesk tries that account’s saved connection first. If X accepts the reply, it is marked posted. Timeouts and unclear failures stay unconfirmed and are not retried. If X blocks the reply because of its reply restriction, install the [X reply extension](docs/x-replies.md) to finish as the same account in your normal browser. Without the extension, **Reply on X** remains available. Opening that older composer still moves the reply to **Posted** as **Unverified**. See [preview privacy and reply limits](docs/providers.md#reply-previews).
+For a single X API reply, choose **Send as @handle**. Postdesk tries that account’s saved connection first. If X accepts the reply, it is marked posted. Timeouts and unclear failures stay unconfirmed and are not retried. If X blocks the reply because of its reply restriction, finish it on X and choose **It posted** or **It didn't post**. See [X replies](docs/x-replies.md) and [preview privacy and reply limits](docs/providers.md#reply-previews).
 
 ## Publish manually in the browser
 

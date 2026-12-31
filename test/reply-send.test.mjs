@@ -1,12 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { Store } from '../server/store.mjs'
-import {
-  observeReply,
-  pairExtension,
-  prepareReplyHandoff,
-  sendOwnerReply,
-} from '../server/reply-send.mjs'
+import { prepareReplyHandoff, sendOwnerReply } from '../server/reply-send.mjs'
 
 function setup(t, live = true) {
   const store = new Store({ live })
@@ -58,6 +53,14 @@ test('only a definite reply restriction returns the draft for browser handoff', 
   )
   assert.equal(restricted.restricted, true)
   assert.equal(restricted.draft.status, 'draft')
+  const waiting = prepareReplyHandoff(store, {
+    id: restricted.draft.id,
+    version: restricted.draft.version,
+  })
+  assert.equal(waiting.status, 'replying')
+  const posted = store.change(waiting.id, waiting.version, 'confirm', '')
+  assert.equal(posted.status, 'posted')
+  assert.equal(posted.receipts[0].url, '')
   const timeout = store.create({
     targets: [{ accountId: id, replyTo: '56', posts: [{ text: 'Second reply.' }] }],
   })
@@ -77,26 +80,23 @@ test('only a definite reply restriction returns the draft for browser handoff', 
   assert.equal(store.draft(timeout.id).status, 'uncertain')
 })
 
-test('extension observation marks a matching reply posted and cancel keeps the draft', async (t) => {
+test('a reply already waiting on X can be confirmed or returned to draft', async (t) => {
   const { store, id } = setup(t)
   const draft = store.create({
     targets: [{ accountId: id, replyTo: '55', posts: [{ text: 'Browser reply.' }] }],
   })
-  const job = prepareReplyHandoff(store, { id: draft.id, version: draft.version })
-  assert.equal(store.draft(draft.id).status, 'replying')
-  const posted = observeReply(store, {
-    id: job.id,
-    version: job.version,
-    url: 'https://x.com/bbqpitmap/status/77',
-  })
+  const waiting = prepareReplyHandoff(store, { id: draft.id, version: draft.version })
+  assert.equal(waiting.status, 'replying')
+  const posted = store.change(waiting.id, waiting.version, 'confirm', 'https://x.com/bbqpitmap/status/77')
   assert.equal(posted.status, 'posted')
+  assert.equal(posted.receipts[0].id, '77')
   const again = store.create({
     targets: [{ accountId: id, replyTo: '57', posts: [{ text: 'Keep this draft.' }] }],
   })
   const pending = prepareReplyHandoff(store, { id: again.id, version: again.version })
   const resumed = store.change(pending.id, pending.version, 'resume')
   assert.equal(resumed.status, 'draft')
-  pairExtension(store)
+  assert.equal(store.get('SELECT 1 FROM extensionTokens LIMIT 1'), undefined)
 })
 
 test('demo mention replies succeed and unmentioned replies stay restricted', async (t) => {

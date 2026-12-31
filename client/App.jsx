@@ -10,7 +10,6 @@ import { Editor } from './Editor'
 import { Handoff } from './Handoff'
 import { ReplySend } from './ReplySend'
 import { Dialogs } from './Dialogs'
-import { pairExtension, pingExtension, watchExtension } from './extension.mjs'
 import { Usage, UsageAlert, UsageSettings } from './Usage'
 import { Analytics } from './Analytics'
 import Calendar from './Calendar'
@@ -124,24 +123,6 @@ function App() {
     window.addEventListener('beforeunload', before)
     return () => window.removeEventListener('beforeunload', before)
   }, [])
-  useEffect(() => {
-    if (!state || login) return
-    let pairing = false
-    const stop = watchExtension(({ ready, paired }) => {
-      if (!ready || paired || pairing) return
-      pairing = true
-      pairExtension(api)
-        .catch(() => {})
-        .finally(() => {
-          pairing = false
-        })
-    })
-    const timer = setInterval(() => pingExtension(), 2000)
-    return () => {
-      stop()
-      clearInterval(timer)
-    }
-  }, [state, login])
   useEffect(() => {
     if (!state || modal || login || problem) return
     const timer = setInterval(() => {
@@ -297,7 +278,7 @@ function App() {
       trash: 'Moved to Trash · Recover within 30 days',
       purge: 'Draft deleted permanently',
       restore: 'Draft restored',
-      confirm: 'Recorded your X link',
+      confirm: 'Marked posted',
       resume: 'Returned to drafts',
       archive: 'Moved to archive',
     }
@@ -494,14 +475,7 @@ function App() {
       {modal?.kind === 'usage' ? (
         <UsageSettings {...{ state, close, reload, notify }} action={modal.value} />
       ) : modal?.kind === 'replySend' && d ? (
-        <ReplySend
-          state={state}
-          d={d}
-          close={close}
-          reload={reload}
-          notify={notify}
-          fallback={() => open('handoff')}
-        />
+        <ReplySend state={state} d={d} close={close} reload={reload} notify={notify} />
       ) : modal?.kind === 'handoff' && d ? (
         <Handoff
           state={state}

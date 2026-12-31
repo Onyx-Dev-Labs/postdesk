@@ -13,16 +13,7 @@ import { routeAgent } from './agents.mjs'
 import { analyticsMeter } from './analytics.mjs'
 import { usageMeter } from './usage.mjs'
 import { workspaceProviders } from './workspace.mjs'
-import {
-  extensionPaired,
-  observeReply,
-  pairExtension,
-  pendingReplyHandoff,
-  prepareReplyHandoff,
-  revokeExtension,
-  sendOwnerReply,
-} from './reply-send.mjs'
-import { serveXSim } from './x-sim.mjs'
+import { prepareReplyHandoff, sendOwnerReply } from './reply-send.mjs'
 
 export const securityHeaders = {
   'Cache-Control': 'no-store',
@@ -103,24 +94,12 @@ export function createRouter({
       method = req.method,
       media = /^\/api\/media\/(\d+)$/.exec(path),
       read = method === 'GET' || (media && method === 'HEAD')
-    const extensionApi = path.startsWith('/api/extension/')
-    const extensionOrigin =
-      typeof req.headers.origin === 'string' && req.headers.origin.startsWith('chrome-extension://')
-    check(
-      !req.headers.origin || req.headers.origin === origin || (extensionApi && extensionOrigin),
-      'Invalid origin',
-      403,
-    )
+    check(!req.headers.origin || req.headers.origin === origin, 'Invalid origin', 403)
     check(url.origin === origin, 'Invalid request', 403)
-    if (!live && read && path.startsWith('/x-sim')) {
-      const simulated = serveXSim(url)
-      if (simulated) return simulated
-    }
     if (
       serveAsset &&
       read &&
-      (/^\/assets\/[a-zA-Z0-9_.-]+$/.test(path) ||
-        ['/', '/icon.svg', '/postdesk-x-reply.zip'].includes(path))
+      (/^\/assets\/[a-zA-Z0-9_.-]+$/.test(path) || ['/', '/icon.svg'].includes(path))
     ) {
       const name = path === '/' ? 'index.html' : path.slice(1)
       return serveAsset(name)
@@ -134,19 +113,6 @@ export function createRouter({
       check(auth?.startsWith('Bearer '), 'Agent token required', 401)
       agent = store.agent(auth.slice(7))
       limit('a' + agent.id, 120)
-    } else if (
-      extensionApi &&
-      !['/api/extension/pair', '/api/extension/revoke', '/api/extension/prepare'].includes(path)
-    ) {
-      check(extensionPaired(store, auth), 'Pair the extension with Postdesk first', 401)
-      if (!read)
-        check(
-          method === 'POST' &&
-            req.headers['content-type']?.includes('application/json') &&
-            (!req.headers.origin || req.headers.origin === origin || extensionOrigin),
-          'Extension action required',
-          403,
-        )
     } else {
       check(!auth, 'Owner session required', 403)
       if (!read)
@@ -172,12 +138,7 @@ export function createRouter({
     }
     function recheck() {
       if (external) return store.agent(auth.slice(7))
-      if (
-        extensionApi &&
-        !['/api/extension/pair', '/api/extension/revoke', '/api/extension/prepare'].includes(path)
-      )
-        check(extensionPaired(store, auth), 'Pair the extension with Postdesk first', 401)
-      else check(!live || sessions.get(session) > Date.now(), 'Session expired', 401)
+      check(!live || sessions.get(session) > Date.now(), 'Session expired', 401)
     }
     if (
       method === 'POST' &&
@@ -499,7 +460,6 @@ export function createRouter({
             )
           : null,
         quotes: store.quotes,
-        extensionPaired: !!store.get('SELECT 1 FROM extensionTokens LIMIT 1'),
       })
     if (media && read) return serveMedia(Number(media[1]), req.raw)
     const avatar = /^\/api\/photos\/([1-9]\d*)$/.exec(path)
@@ -514,8 +474,6 @@ export function createRouter({
       const mime = first === 0xff ? 'image/jpeg' : first === 0x89 ? 'image/png' : 'image/webp'
       return new Response(row.bytes, { headers: { 'Content-Type': mime } })
     }
-    if (extensionApi && path === '/api/extension/pending' && read) return send(pendingReplyHandoff(store))
-    if (extensionApi && path === '/api/extension/posted' && !read) return send(observeReply(store, body))
     if (read && path === '/api/slot') {
       const ids = (url.searchParams.get('ids') || '').split(',').map(Number)
       ids.forEach((i) => store.account(i))
@@ -530,9 +488,7 @@ export function createRouter({
       if (path === '/api/handoff') return send(store.handoff(id, version))
       if (path === '/api/reply-send')
         return send(await sendOwnerReply(store, providers, { id, version }, paused))
-      if (path === '/api/extension/pair') return send(pairExtension(store))
-      if (path === '/api/extension/revoke') return send(revokeExtension(store))
-      if (path === '/api/extension/prepare') return send(prepareReplyHandoff(store, { id, version }))
+      if (path === '/api/reply-handoff') return send(prepareReplyHandoff(store, { id, version }))
       if (path === '/api/change') {
         check(
           !paused || !['approve', 'reschedule'].includes(action),
